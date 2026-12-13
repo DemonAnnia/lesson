@@ -1,21 +1,21 @@
 const app=document.getElementById('app'),q=s=>app.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
 const IMG='../img/',pic=(n,c,alt='')=>`<img class="${c}" src="${IMG}${n}.webp" alt="${alt}" draggable="false">`;
-const CMD={F:['','вперёд'],L:['','налево'],R:['','направо'],A:['','зажечь'],tasty:['✨','сделай вкусно'],goto:['🧭','иди к плите'],abit:['🤏','пройди немного'],some:['🌀','куда-нибудь повернись'],bored:['♾️','ходи, пока не надоест']};
+const CMD={F:['','вперёд'],L:['','налево'],R:['','направо'],A:['','зажечь']};
 const turn=(c,m)=>`<svg class="turn" viewBox="0 0 32 32" aria-hidden="true"><g ${m?'transform="matrix(-1 0 0 1 32 0)"':''} fill="none" stroke="var(--${c})" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 27V17q0-7-7-7H8"/><path d="M14 3L7 10L14 17"/></g></svg>`;
 CMD.L[0]=turn('cl');CMD.R[0]=turn('cr',1);
 CMD.F[0]=`<svg class="turn" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V6M7 15L16 6L25 15" fill="none" stroke="var(--ok)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 CMD.A[0]=`<svg class="turn" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C20 9 27 12 27 20a11 10 0 0 1-22 0C5 14 9 12 10 8c2 2 3 4 3 6C16 11 17 7 16 2Z" fill="#ff6a2b"/><path d="M16 15c3 4 6 5 6 9a6 5 0 0 1-12 0c0-4 4-5 6-9Z" fill="#ffc93c"/></svg>`;
-const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',A:'Огонь!',abit:'Немного — это сколько?',some:'Куда-нибудь так куда-нибудь!'};
+const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',A:'Огонь!'};
 const GUEST=[['Мишка','яичницу'],['Лиса','блинчики'],['Зайчик','морковный суп'],['Лягушонок','похлёбку'],['Панды-близнецы','пельмени'],['Львёнок и вся компания','праздничный торт']];
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]];
 const LV=[
-{prop:'Дискретность',hint:'FFFA',title:'По шагам',say:'Подойди к плите и зажги огонь: робот зажигает плиту перед собой.',def:'Алгоритм состоит из отдельных шагов, которые выполняются по очереди.',cmds:['F','A'],max:6,kitchens:[{w:5,h:1,s:[0,0,0],stoves:[[4,0]],tables:[]}]},
-{prop:'Понятность',hint:'FFLFA',title:'Язык повара',say:'Обойди столы и зажги плиту. Не все команды робот знает!',def:'В алгоритме есть только команды, которые понимает исполнитель. Их набор называют системой команд исполнителя.',cmds:['tasty','F','L','goto','R','A'],max:8,kitchens:[{w:4,h:3,s:[0,2,0],stoves:[[2,0]],tables:[[1,1],[1,0]]}]},
-{prop:'Определённость',hint:'RFFFLFFA',title:'Только точно',say:'Обойди столы и зажги плиту. Неточные команды робот понимает как попало.',def:'Каждая команда понимается однозначно: исполнителю не нужно ничего додумывать.',cmds:['abit','F','some','L','R','A'],max:10,kitchens:[{w:4,h:4,s:[0,0,0],stoves:[[3,3]],tables:[[1,1],[2,1],[1,2],[3,1]]}]},
-{prop:'Результативность',hint:'FARFFLA',title:'Вовремя остановиться',say:'Зажги обе плиты. Программа должна закончиться сама и дать результат.',def:'Алгоритм приводит к результату за конечное число шагов.',cmds:['F','L','R','A','bored'],max:10,kitchens:[{w:3,h:3,s:[0,0,0],stoves:[[2,0],[2,2]],tables:[[0,1]]}]},
-{prop:'Массовость',hint:'LFRFLFRFA',title:'Две кухни — один рецепт',say:'У близнецов кухни обставлены по-разному. Придумай один рецепт, который сработает на обеих!',def:'Один алгоритм годится для целой группы похожих задач, а не только для одной.',cmds:['F','L','R','A'],max:12,kitchens:[{w:4,h:3,s:[0,2,0],stoves:[[3,0]],tables:[[0,0],[2,1]]},{w:4,h:3,s:[0,2,0],stoves:[[3,0]],tables:[[1,2],[2,2]]}]},
-{prop:'Свой алгоритм',hint:'LARFFALFFA',title:'Открытие кафе',say:'Гости у дверей! Зажги все три плиты. Здесь пригодится всё, что ты узнал.',def:'Алгоритм — это понятная и точная последовательность действий, которая приводит исполнителя к результату.',cmds:['F','L','R','A'],max:14,kitchens:[{w:4,h:4,s:[0,3,0],stoves:[[0,2],[2,0],[3,3]],tables:[[1,1],[1,2],[3,1],[3,2]]}]}];
+{hint:'FFFA',title:'По шагам',say:'Подойди к плите и зажги огонь: робот зажигает плиту перед собой.',cmds:['F','A'],max:6,kitchens:[{w:5,h:1,s:[0,0,0],stoves:[[4,0]],tables:[]}]},
+{hint:'FFLFA',title:'Вокруг стола',say:'Обойди столы и зажги плиту.',cmds:['F','L','R','A'],max:8,kitchens:[{w:4,h:3,s:[0,2,0],stoves:[[2,0]],tables:[[1,1],[1,0]]}]},
+{hint:'RFFFLFFA',title:'Тесная кухня',say:'Столов стало больше. Найди дорогу к плите.',cmds:['F','L','R','A'],max:10,kitchens:[{w:4,h:4,s:[0,0,0],stoves:[[3,3]],tables:[[1,1],[2,1],[1,2],[3,1]]}]},
+{hint:'FARFFLA',title:'Два заказа сразу',say:'Теперь плиты две. Зажги обе!',cmds:['F','L','R','A'],max:10,kitchens:[{w:3,h:3,s:[0,0,0],stoves:[[2,0],[2,2]],tables:[[0,1]]}]},
+{hint:'LFRFLFRFA',title:'Две кухни — один рецепт',say:'У близнецов кухни обставлены по-разному. Придумай один рецепт, который сработает на обеих!',cmds:['F','L','R','A'],max:12,kitchens:[{w:4,h:3,s:[0,2,0],stoves:[[3,0]],tables:[[0,0],[2,1]]},{w:4,h:3,s:[0,2,0],stoves:[[3,0]],tables:[[1,2],[2,2]]}]},
+{hint:'LARFFALFFA',title:'Открытие кафе',say:'Гости у дверей! Зажги все три плиты. Здесь пригодится всё, что ты умеешь.',cmds:['F','L','R','A'],max:14,kitchens:[{w:4,h:4,s:[0,3,0],stoves:[[0,2],[2,0],[3,3]],tables:[[1,1],[1,2],[3,1],[3,2]]}]}];
 let n=0,score=[],sound=true,ac;
 function beep(f,d=.09,t='triangle'){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const iso=(x,y)=>[(x-y)*50,(x+y)*26];
@@ -47,10 +47,10 @@ const layer=v.bot.parentNode,d=v.x+v.y;[...layer.querySelectorAll(':scope>[data-
 v.svg.querySelectorAll('.stove').forEach(s=>s.classList.toggle('lit',v.lit.has(s.dataset.k)))}
 const tools=()=>`<button id="snd" aria-label="Звук">${sound?'🔊':'🔇'}</button><button id="theme"></button>`;
 function wireTools(){const b=q('#snd');b.onclick=()=>{sound=!sound;b.textContent=sound?'🔊':'🔇'};window.wireTheme()}
-function level(){const L=LV[n],g=GUEST[n];let prog=[],busy=false,stop=false,fails=0,views=[],step=0,stepping=false;
+function level(){const L=LV[n],g=GUEST[n];let prog=[],busy=false,fails=0,views=[],step=0,stepping=false;
 app.innerHTML=`<div class="play"><div class="top"><a class="btn" href="../index.html" aria-label="В кафе">←</a><div class="order">${pic('guest'+n,'face')}<span><b>${g[0]} ${n>3?'заказывают':'заказывает'} ${g[1]}</b><small>${L.say}</small></span>${pic('dish'+n,'face plate')}</div><div class="dots">${LV.map((_,i)=>`<i class="${i<n?'done':i===n?'cur':''}"></i>`).join('')}</div>${tools()}</div>
 <div class="stage"><div class="boards"></div><div class="bubble" id="msg" aria-live="polite">Шеф, диктуйте рецепт!</div></div>
-<div class="panel"><div class="pal" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">▶ Пуск</button><button id="step">👣 Шаг</button><button id="del" aria-label="Убрать последний блок">⌫</button><button id="clear" aria-label="Очистить">🗑</button><button id="stop" hidden>⏹ Стоп</button></div></div></div>`;
+<div class="panel"><div class="pal" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">▶ Пуск</button><button id="step">👣 Шаг</button><button id="del" aria-label="Убрать последний блок">⌫</button><button id="clear" aria-label="Очистить">🗑</button></div></div></div>`;
 wireTools();
 L.kitchens.forEach(k=>{const svg=board(k,n);q('.boards').append(svg);views.push({k,svg,bot:svg.querySelector('.bot'),arrow:svg.querySelector('.arrow')})});
 const msg=t=>{const m=q('#msg');m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')};
@@ -78,25 +78,20 @@ drag=true;addEventListener('pointermove',move,{passive:false});addEventListener(
 L.cmds.forEach(c=>{const b=el(`<button class="b-${c}" data-c="${c}"><span>${CMD[c][0]}</span><small>${CMD[c][1]}</small></button>`);b.onpointerdown=e=>grab(e,c,null);b.onclick=e=>{if(!e.detail)tap(c,null)};q('#pal').append(b)});
 q('#del').onclick=()=>{if(busy||!prog.length)return;prog.pop();beep(300);edited()};
 q('#clear').onclick=()=>{if(!busy){prog=[];edited();msg('Чистый лист. Начнём заново!')}};
-q('#stop').onclick=()=>stop=true;
 const free=(k,x,y)=>x>=0&&y>=0&&x<k.w&&y<k.h&&![...k.tables,...k.stoves].some(t=>t+''===x+','+y);
-function exec(v,c){if(c==='L')v.d=(v.d+3)%4;if(c==='R')v.d=(v.d+1)%4;if(c==='some')v.d=(v.d+1+Math.floor(Math.random()*3))%4;
+function exec(v,c){if(c==='L')v.d=(v.d+3)%4;if(c==='R')v.d=(v.d+1)%4;
 if(c==='A'){const key=(v.x+DIR[v.d][0])+','+(v.y+DIR[v.d][1]);if(v.k.stoves.some(t=>t+''===key))v.lit.add(key)}
-if(c==='F'||c==='abit'){let s=c==='F'?1:2+Math.floor(Math.random()*2);while(s--){const x=v.x+DIR[v.d][0],y=v.y+DIR[v.d][1];if(!free(v.k,x,y))return false;v.x=x;v.y=y}}return true}
+if(c==='F'){const x=v.x+DIR[v.d][0],y=v.y+DIR[v.d][1];if(!free(v.k,x,y))return false;v.x=x;v.y=y}return true}
 const lock=b=>{busy=b;['#run','#del','#clear'].forEach(s=>q(s).disabled=b);if(!stepping)q('#step').disabled=b};
 const fail=t=>{fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(fails<2?t:`${t} Подсказка, начни так: ${[...LV[n].hint.slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7)))].map(c=>CMD[c][1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
 async function one(i){const c=prog[i];draw(i);
-if(c==='tasty'||c==='goto')return `«${CMD[c][1]}»? Не понимаю! Такой команды я не знаю.`;
-if(c==='bored'){q('#stop').hidden=false;stop=false;let t=0;while(!stop&&t<60){views.forEach(v=>{if(!exec(v,'F'))v.d=(v.d+1)%4;place(v)});msg(['Хожу…','Всё ещё хожу…','Мне не надоело!'][t++%3]);await wait(350)}q('#stop').hidden=true;return 'Такая программа сама не закончится!'}
 msg(SAY[c]);const before=views.reduce((a,v)=>a+v.lit.size,0);
 for(const [j,v] of views.entries())if(!exec(v,c))return views.length>1?`Бах! Врезался на ${j?'правой':'левой'} кухне. Там столы стоят иначе.`:'Бах! Я врезался. Проверь, куда я смотрел.';views.forEach(place);
 if(views.reduce((a,v)=>a+v.lit.size,0)>before){beep(660,.12);setTimeout(()=>beep(990,.15),110)}else if(c==='A')msg('Передо мной нет плиты…');else beep(400,.05);
 await wait(430);return ''}
-function result(){const vague=prog.some(c=>c==='abit'||c==='some'),done=views.every(v=>v.lit.size===v.k.stoves.length);
-if(vague)return fail(done?'Повезло! Но неточные команды в другой раз сработают иначе. Замените их.':'Неточные команды каждый раз выполняются по-разному!');
-if(!done)return fail('Не все плиты горят. Что дописать или исправить?');win()}
+function result(){if(!views.every(v=>v.lit.size===v.k.stoves.length))return fail('Не все плиты горят. Что дописать или исправить?');win()}
 function win(){const s=fails===0?3:fails<3?2:1;score[n]=s;lock(true);q('#step').disabled=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*120));
-const o=el(`<div class="modal"><div class="card"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><div class="stars">${'⭐'.repeat(s)}</div><h2>${L.prop}</h2><p>${L.def}</p><button class="go" id="next">${n+1<LV.length?'Следующий гость →':'Итоги смены'}</button></div></div>`);
+const o=el(`<div class="modal"><div class="card"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><div class="stars">${'⭐'.repeat(s)}</div><h2>Заказ готов!</h2><p>Уровень «${L.title}» пройден.</p><button class="go" id="next">${n+1<LV.length?'Следующий гость →':'Итоги смены'}</button></div></div>`);
 for(let i=0;i<28;i++){const c=el('<i class="conf"></i>');c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 85% 60%);animation-delay:${Math.random()*.8}s`;o.append(c)}
 app.append(o);o.querySelector('#next').onclick=()=>{n++;n<LV.length?level():finish()}}
 q('#run').onclick=async()=>{if(busy||!prog.length)return;stepping=false;reset();lock(true);await wait(250);
@@ -105,7 +100,7 @@ q('#step').onclick=async()=>{if(busy||!prog.length)return;if(!stepping||step===0
 if(step>=prog.length){stepping=false;step=0;draw();lock(false);q('#step').disabled=false;return result()}const at=step;lock(false);q('#step').disabled=false;step=at};
 reset();draw();msg(L.cmds.includes('L')?'«Л» и «П» на полу: это лево и право робота, а не ваши.':'Тащите блоки в программу или просто нажимайте на них.')}
 function finish(){const total=score.reduce((a,b)=>a+b,0);
-app.innerHTML=`<div class="wrap"><header><a class="btn" href="../index.html">← Кафе</a><div>${tools()}</div></header><h1 id="total">Смена закрыта: ${total} из ${LV.length*3} ⭐</h1><div class="map">${LV.map((L,i)=>`<div class="card">${pic('guest'+i,'mini')}<br><b>${L.prop}</b><br>${'⭐'.repeat(score[i])}${score[i]<3?' — стоит повторить':''}<br>${L.def}</div>`).join('')}</div><p><button id="again">Пройти ещё раз</button></p></div>`;wireTools();q('#again').onclick=()=>{n=0;score=[];level()}}
-function intro(){app.innerHTML=`<div class="wrap intro"><header><a class="btn" href="../index.html">← Кафе</a><div>${tools()}</div></header><img class="hero" src="../img/cafe.webp" alt="Робот-повар готовит, гости ждут за столиками"><h1>Смена 1: повар понимает буквально</h1><p class="card">Робот-повар не догадывается и не додумывает: выполняет команды по одной, ровно так, как написано. Набор команд для решения задачи — это <b>алгоритм</b>. Накорми шестерых гостей!</p><button class="go" id="start">Открыть кафе</button></div>`;wireTools();q('#start').onclick=()=>{beep(600);level()}}
+app.innerHTML=`<div class="wrap"><header><a class="btn" href="../index.html">← Кафе</a><div>${tools()}</div></header><h1 id="total">Смена закрыта: ${total} из ${LV.length*3} ⭐</h1><div class="map">${LV.map((L,i)=>`<div class="card">${pic('guest'+i,'mini')}<br><b>${L.title}</b><br>${'⭐'.repeat(score[i])}${score[i]<3?' — стоит повторить':''}</div>`).join('')}</div><p><button id="again">Пройти ещё раз</button></p></div>`;wireTools();q('#again').onclick=()=>{n=0;score=[];level()}}
+function intro(){app.innerHTML=`<div class="wrap intro"><header><a class="btn" href="../index.html">← Кафе</a><div>${tools()}</div></header><img class="hero" src="../img/cafe.webp" alt="Робот-повар готовит, гости ждут за столиками"><h1>Повар понимает буквально</h1><p class="card">Робот-повар не догадывается и не додумывает: выполняет команды по одной, ровно так, как написано. Составь для него программу из блоков и накорми шестерых гостей!</p><button class="go" id="start">Открыть кафе</button></div>`;wireTools();q('#start').onclick=()=>{beep(600);level()}}
 const rot=document.getElementById('rotate');rot.querySelector('button').onclick=()=>rot.classList.add('off');
 intro();
