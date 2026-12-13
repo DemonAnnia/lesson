@@ -10,12 +10,12 @@ const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',A:'Огонь!'
 const GUEST=[['Мишка','яичницу'],['Лиса','блинчики'],['Зайчик','морковный суп'],['Лягушонок','похлёбку'],['Панды-близнецы','пельмени'],['Львёнок и вся компания','праздничный торт']];
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]];
 const LV=[
-{prop:'Дискретность',title:'По шагам',say:'Подойди к плите и зажги огонь: робот зажигает плиту перед собой.',def:'Алгоритм состоит из отдельных шагов, которые выполняются по очереди.',cmds:['F','A'],max:6,kitchens:[{w:5,h:1,s:[0,0,0],stoves:[[4,0]],tables:[]}]},
-{prop:'Понятность',title:'Язык повара',say:'Обойди столы и зажги плиту. Не все команды робот знает!',def:'В алгоритме есть только команды, которые понимает исполнитель. Их набор называют системой команд исполнителя.',cmds:['tasty','F','L','goto','R','A'],max:8,kitchens:[{w:4,h:3,s:[0,2,0],stoves:[[2,0]],tables:[[1,1],[1,0]]}]},
-{prop:'Определённость',title:'Только точно',say:'Обойди столы и зажги плиту. Неточные команды робот понимает как попало.',def:'Каждая команда понимается однозначно: исполнителю не нужно ничего додумывать.',cmds:['abit','F','some','L','R','A'],max:10,kitchens:[{w:4,h:4,s:[0,0,0],stoves:[[3,3]],tables:[[1,1],[2,1],[1,2],[3,1]]}]},
-{prop:'Результативность',title:'Вовремя остановиться',say:'Зажги обе плиты. Программа должна закончиться сама и дать результат.',def:'Алгоритм приводит к результату за конечное число шагов.',cmds:['F','L','R','A','bored'],max:10,kitchens:[{w:3,h:3,s:[0,0,0],stoves:[[2,0],[2,2]],tables:[[0,1]]}]},
-{prop:'Массовость',title:'Две кухни — один рецепт',say:'Одна программа для двух кухонь сразу! «Зажечь», когда перед роботом нет плиты, ничего не портит.',def:'Один алгоритм годится для целой группы похожих задач, а не только для одной.',cmds:['F','L','R','A'],max:12,kitchens:[{w:5,h:2,s:[0,1,0],stoves:[[2,0]],tables:[]},{w:5,h:2,s:[0,1,0],stoves:[[4,0]],tables:[]}]},
-{prop:'Свой алгоритм',title:'Открытие кафе',say:'Гости у дверей! Зажги все три плиты. Здесь пригодится всё, что ты узнал.',def:'Алгоритм — это понятная и точная последовательность действий, которая приводит исполнителя к результату.',cmds:['F','L','R','A'],max:15,kitchens:[{w:4,h:4,s:[0,3,3],stoves:[[0,0],[3,0],[3,3]],tables:[[1,0],[2,0],[1,2],[2,2]]}]}];
+{prop:'Дискретность',hint:'FFFA',title:'По шагам',say:'Подойди к плите и зажги огонь: робот зажигает плиту перед собой.',def:'Алгоритм состоит из отдельных шагов, которые выполняются по очереди.',cmds:['F','A'],max:6,kitchens:[{w:5,h:1,s:[0,0,0],stoves:[[4,0]],tables:[]}]},
+{prop:'Понятность',hint:'FFLFA',title:'Язык повара',say:'Обойди столы и зажги плиту. Не все команды робот знает!',def:'В алгоритме есть только команды, которые понимает исполнитель. Их набор называют системой команд исполнителя.',cmds:['tasty','F','L','goto','R','A'],max:8,kitchens:[{w:4,h:3,s:[0,2,0],stoves:[[2,0]],tables:[[1,1],[1,0]]}]},
+{prop:'Определённость',hint:'RFFFLFFA',title:'Только точно',say:'Обойди столы и зажги плиту. Неточные команды робот понимает как попало.',def:'Каждая команда понимается однозначно: исполнителю не нужно ничего додумывать.',cmds:['abit','F','some','L','R','A'],max:10,kitchens:[{w:4,h:4,s:[0,0,0],stoves:[[3,3]],tables:[[1,1],[2,1],[1,2],[3,1]]}]},
+{prop:'Результативность',hint:'FARFFLA',title:'Вовремя остановиться',say:'Зажги обе плиты. Программа должна закончиться сама и дать результат.',def:'Алгоритм приводит к результату за конечное число шагов.',cmds:['F','L','R','A','bored'],max:10,kitchens:[{w:3,h:3,s:[0,0,0],stoves:[[2,0],[2,2]],tables:[[0,1]]}]},
+{prop:'Массовость',hint:'LFRFLFRFA',title:'Две кухни — один рецепт',say:'У близнецов кухни обставлены по-разному. Придумай один рецепт, который сработает на обеих!',def:'Один алгоритм годится для целой группы похожих задач, а не только для одной.',cmds:['F','L','R','A'],max:12,kitchens:[{w:4,h:3,s:[0,2,0],stoves:[[3,0]],tables:[[0,0],[2,1]]},{w:4,h:3,s:[0,2,0],stoves:[[3,0]],tables:[[1,2],[2,2]]}]},
+{prop:'Свой алгоритм',hint:'LARFFALFFA',title:'Открытие кафе',say:'Гости у дверей! Зажги все три плиты. Здесь пригодится всё, что ты узнал.',def:'Алгоритм — это понятная и точная последовательность действий, которая приводит исполнителя к результату.',cmds:['F','L','R','A'],max:14,kitchens:[{w:4,h:4,s:[0,3,0],stoves:[[0,2],[2,0],[3,3]],tables:[[1,1],[1,2],[3,1],[3,2]]}]}];
 let n=0,score=[],sound=true,ac;
 function beep(f,d=.09,t='triangle'){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const iso=(x,y)=>[(x-y)*50,(x+y)*26];
@@ -30,14 +30,15 @@ s+=wall(L,T,'wallA')+wall(T,R,'wallB')+win(L,T,.5)+win(T,R,.3)+win(T,R,.72)+lamp
 const sum=k.w+k.h-1,cells=[];for(let d=0;d<sum;d++)for(let x=0;x<k.w;x++){const y=d-x;if(y>=0&&y<k.h)cells.push([x,y])}
 for(const [x,y] of cells){const [a,b]=iso(x,y);s+=`<g transform="translate(${a} ${b})"><path d="M-50 0L0 26L50 0V11L0 37L-50 11Z" style="fill:var(--side)"/><path d="M0 -26L50 0L0 26L-50 0Z" style="fill:var(--${(x+y)%2?'tileB':'tileA'});stroke:var(--side)"/></g>`}
 const img=(n,x,y,w,h,c='')=>`<image ${c?`class="${c}"`:''} href="${IMG}${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-s+='<g class="objects">';let t=0;
+s+='<path class="arrow" fill="var(--acc)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><g class="objects">';let t=0;
 for(const [x,y] of cells){const [a,b]=iso(x,y),key=x+','+y;
 if(k.tables.some(q=>q+''===key))s+=`<g data-d="${x+y}" transform="translate(${a} ${b})">${(t++)%2?img('crate',-37,-40,76,58):img('table',-40,-48,80,71)}</g>`;
 if(k.stoves.some(q=>q+''===key))s+=`<g class="stove" data-k="${key}" data-d="${x+y}" transform="translate(${a} ${b})"><g ${y===0&&x>0?'transform="scale(-1 1)"':''}>${img('stove-off',-32,-59,64,76,'off')}${img('stove-on',-32,-63,64,80.5,'on')}</g><g class="dish">${img('dish'+i,-20,-102,40,38)}<g class="steam" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"><path d="M-6 -102q-5-5 0-10"/><path d="M7 -102q-5-5 0-10"/></g></g></g>`}
-s+=`<g class="bot"><ellipse rx="21" ry="9" cy="6" fill="#0004"/><g class="body">${[0,1,2,3].map(d=>img('bot'+d,-27,-91,54,101,'v'+d)).join('')}</g></g></g><g class="compass"><path class="arrow" fill="var(--acc)" stroke="#fff" stroke-width="1.5"/>${[['sl','cl','Л'],['sr','cr','П']].map(([k,c,t])=>`<g class="${k}"><circle r="11" fill="var(--${c})" stroke="#fff" stroke-width="2"/><text y="4.5" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${t}</text></g>`).join('')}</g></svg>`;
+s+=`<g class="bot"><ellipse rx="21" ry="9" cy="6" fill="#0004"/><g class="body">${[0,1,2,3].map(d=>img('bot'+d,-27,-91,54,101,'v'+d)).join('')}</g></g></g><g class="compass">${[['sl','cl','Л'],['sr','cr','П']].map(([k,c,t])=>`<g class="${k}"><circle r="11" fill="var(--${c})" stroke="#fff" stroke-width="2"/><text y="4.5" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${t}</text></g>`).join('')}</g></svg>`;
 return el(s)}
-function place(v){const [a,b]=iso(v.x,v.y),[dx,dy]=[[1,1],[-1,1],[-1,-1],[1,-1]][v.d];v.bot.style.transform=`translate(${a}px,${b}px)`;
-v.arrow.setAttribute('d',`M${a+dx*42} ${b+dy*22}L${a+dx*22-dy*8} ${b+dy*11+dx*4}L${a+dx*22+dy*8} ${b+dy*11-dx*4}Z`);
+function place(v){const [a,b]=iso(v.x,v.y),[ux,uy]=DIR[v.d];v.bot.style.transform=`translate(${a}px,${b}px)`;
+const at=(f,w)=>{const [i,j]=iso(ux*f-uy*w,uy*f+ux*w);return (a+i)+' '+(b+j)};
+v.arrow.setAttribute('d',`M${at(.88,0)}L${at(.5,.24)}L${at(.5,-.24)}Z`);
 [['.sl',3],['.sr',1]].forEach(([k,t])=>{const [ox,oy]=DIR[(v.d+t)%4],[i,j]=iso(ox*.68,oy*.68);v.svg.querySelector(k).style.transform=`translate(${a+i}px,${b+j}px)`});
 // у каждого направления свой рисунок
 v.bot.dataset.dir=v.d;
@@ -83,12 +84,12 @@ function exec(v,c){if(c==='L')v.d=(v.d+3)%4;if(c==='R')v.d=(v.d+1)%4;if(c==='som
 if(c==='A'){const key=(v.x+DIR[v.d][0])+','+(v.y+DIR[v.d][1]);if(v.k.stoves.some(t=>t+''===key))v.lit.add(key)}
 if(c==='F'||c==='abit'){let s=c==='F'?1:2+Math.floor(Math.random()*2);while(s--){const x=v.x+DIR[v.d][0],y=v.y+DIR[v.d][1];if(!free(v.k,x,y))return false;v.x=x;v.y=y}}return true}
 const lock=b=>{busy=b;['#run','#del','#clear'].forEach(s=>q(s).disabled=b);if(!stepping)q('#step').disabled=b};
-const fail=t=>{fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(t);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
+const fail=t=>{fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(fails<2?t:`${t} Подсказка, начни так: ${[...LV[n].hint.slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7)))].map(c=>CMD[c][1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
 async function one(i){const c=prog[i];draw(i);
 if(c==='tasty'||c==='goto')return `«${CMD[c][1]}»? Не понимаю! Такой команды я не знаю.`;
 if(c==='bored'){q('#stop').hidden=false;stop=false;let t=0;while(!stop&&t<60){views.forEach(v=>{if(!exec(v,'F'))v.d=(v.d+1)%4;place(v)});msg(['Хожу…','Всё ещё хожу…','Мне не надоело!'][t++%3]);await wait(350)}q('#stop').hidden=true;return 'Такая программа сама не закончится!'}
 msg(SAY[c]);const before=views.reduce((a,v)=>a+v.lit.size,0);
-for(const v of views)if(!exec(v,c))return 'Бах! Я врезался. Проверь, куда я смотрел.';views.forEach(place);
+for(const [j,v] of views.entries())if(!exec(v,c))return views.length>1?`Бах! Врезался на ${j?'правой':'левой'} кухне. Там столы стоят иначе.`:'Бах! Я врезался. Проверь, куда я смотрел.';views.forEach(place);
 if(views.reduce((a,v)=>a+v.lit.size,0)>before){beep(660,.12);setTimeout(()=>beep(990,.15),110)}else if(c==='A')msg('Передо мной нет плиты…');else beep(400,.05);
 await wait(430);return ''}
 function result(){const vague=prog.some(c=>c==='abit'||c==='some'),done=views.every(v=>v.lit.size===v.k.stoves.length);
