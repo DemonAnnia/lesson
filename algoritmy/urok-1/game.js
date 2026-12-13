@@ -34,13 +34,13 @@ s+='<g class="objects">';let t=0;
 for(const [x,y] of cells){const [a,b]=iso(x,y),key=x+','+y;
 if(k.tables.some(q=>q+''===key))s+=`<g data-d="${x+y}" transform="translate(${a} ${b})">${(t++)%2?img('crate',-37,-40,76,58):img('table',-40,-48,80,71)}</g>`;
 if(k.stoves.some(q=>q+''===key))s+=`<g class="stove" data-k="${key}" data-d="${x+y}" transform="translate(${a} ${b})"><g ${y===0&&x>0?'transform="scale(-1 1)"':''}>${img('stove-off',-32,-59,64,76,'off')}${img('stove-on',-32,-63,64,80.5,'on')}</g><g class="dish">${img('dish'+i,-20,-102,40,38)}<g class="steam" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"><path d="M-6 -102q-5-5 0-10"/><path d="M7 -102q-5-5 0-10"/></g></g></g>`}
-s+=`<g class="bot"><ellipse rx="21" ry="9" cy="6" fill="#0004"/><g class="body">${img('bot-front',-23,-78,46,88,'front')}${img('bot-back',-23,-78,46,88,'back')}</g></g></g><g class="compass"><path class="arrow" fill="var(--acc)" stroke="#fff" stroke-width="1.5"/>${[['sl','cl','Л'],['sr','cr','П']].map(([k,c,t])=>`<g class="${k}"><circle r="11" fill="var(--${c})" stroke="#fff" stroke-width="2"/><text y="4.5" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${t}</text></g>`).join('')}</g></svg>`;
+s+=`<g class="bot"><ellipse rx="21" ry="9" cy="6" fill="#0004"/><g class="body">${[0,1,2,3].map(d=>img('bot'+d,-27,-91,54,101,'v'+d)).join('')}</g></g></g><g class="compass"><path class="arrow" fill="var(--acc)" stroke="#fff" stroke-width="1.5"/>${[['sl','cl','Л'],['sr','cr','П']].map(([k,c,t])=>`<g class="${k}"><circle r="11" fill="var(--${c})" stroke="#fff" stroke-width="2"/><text y="4.5" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${t}</text></g>`).join('')}</g></svg>`;
 return el(s)}
 function place(v){const [a,b]=iso(v.x,v.y),[dx,dy]=[[1,1],[-1,1],[-1,-1],[1,-1]][v.d];v.bot.style.transform=`translate(${a}px,${b}px)`;
 v.arrow.setAttribute('d',`M${a+dx*42} ${b+dy*22}L${a+dx*22-dy*8} ${b+dy*11+dx*4}L${a+dx*22+dy*8} ${b+dy*11-dx*4}Z`);
 [['.sl',3],['.sr',1]].forEach(([k,t])=>{const [ox,oy]=DIR[(v.d+t)%4],[i,j]=iso(ox*.68,oy*.68);v.svg.querySelector(k).style.transform=`translate(${a+i}px,${b+j}px)`});
-// куда смотрит: вниз — лицом, вверх — спиной; влево — зеркально
-v.bot.classList.toggle('away',v.d>1);v.bot.querySelector('.body').classList.toggle('flip',v.d===1||v.d===2);
+// у каждого направления свой рисунок
+v.bot.dataset.dir=v.d;
 // кто ближе к зрителю, тот рисуется поверх робота (двигаем предметы, а не робота, чтобы не рвать анимацию)
 const layer=v.bot.parentNode,d=v.x+v.y;[...layer.querySelectorAll(':scope>[data-d]')].sort((p,r)=>p.dataset.d-r.dataset.d).forEach(o=>o.dataset.d<=d?layer.insertBefore(o,v.bot):layer.append(o));
 v.svg.querySelectorAll('.stove').forEach(s=>s.classList.toggle('lit',v.lit.has(s.dataset.k)))}

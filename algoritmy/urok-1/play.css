@@ -16,7 +16,7 @@
 .empty{border:2px dashed var(--line);border-radius:12px}
 .ctrl{display:flex;gap:6px}.ctrl .go{flex:1}.ctrl button{padding:6px 12px}
 .bot{transition:transform .35s cubic-bezier(.4,1.4,.6,1)}.body{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
-.on,.dish,.back,.away .front{display:none}.lit .on,.lit .dish,.away .back{display:inline}.lit .off{display:none}.flip image{transform:scaleX(-1)}.lit .dish{animation:hover 1.4s ease-in-out infinite alternate}@keyframes hover{to{transform:translateY(-6px)}}.steam{animation:steam 1.2s linear infinite}@keyframes steam{to{transform:translateY(-10px);opacity:0}}
+.on,.dish,.bot image{display:none}.lit .on,.lit .dish,.bot[data-dir='0'] .v0,.bot[data-dir='1'] .v1,.bot[data-dir='2'] .v2,.bot[data-dir='3'] .v3{display:inline}.lit .off{display:none}.lit .dish{animation:hover 1.4s ease-in-out infinite alternate}@keyframes hover{to{transform:translateY(-6px)}}.steam{animation:steam 1.2s linear infinite}@keyframes steam{to{transform:translateY(-10px);opacity:0}}
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:12px;z-index:5;overflow:auto}.modal .card{max-width:460px;text-align:center;margin:0;z-index:1;animation:pop .3s}.modal h2,.modal p{margin:6px 0}.stars{font-size:30px}
 .conf{position:absolute;top:-12px;width:9px;height:14px;animation:fall 2.4s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
