@@ -2,10 +2,7 @@ const app=document.getElementById('app'),q=s=>app.querySelector(s),wait=ms=>new 
 const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
 const IMG='../img/',pic=(n,c,alt='')=>`<img class="${c}" src="${IMG}${n}.webp" alt="${alt}" draggable="false">`;
 const CMD={F:['','вперёд'],L:['','налево'],R:['','направо'],A:['','зажечь'],tasty:['✨','сделай вкусно'],goto:['🧭','иди к плите'],abit:['🤏','пройди немного'],some:['🌀','куда-нибудь повернись'],bored:['♾️','ходи, пока не надоест']};
-const turn=(c,m)=>`<svg class="turn" viewBox="0 0 32 32" aria-hidden="true"><g ${m?'transform="matrix(-1 0 0 1 32 0)"':''} fill="none" stroke="var(--${c})" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 27V17q0-7-7-7H8"/><path d="M14 3L7 10L14 17"/></g></svg>`;
-CMD.L[0]=turn('cl');CMD.R[0]=turn('cr',1);
-CMD.F[0]=`<svg class="turn" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V6M7 15L16 6L25 15" fill="none" stroke="var(--ok)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-CMD.A[0]=`<svg class="turn" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C20 9 27 12 27 20a11 10 0 0 1-22 0C5 14 9 12 10 8c2 2 3 4 3 6C16 11 17 7 16 2Z" fill="#ff6a2b"/><path d="M16 15c3 4 6 5 6 9a6 5 0 0 1-12 0c0-4 4-5 6-9Z" fill="#ffc93c"/></svg>`;
+['F','L','R','A'].forEach(c=>CMD[c][0]=pic('ic-'+c,'turn'));
 const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',A:'Огонь!',abit:'Немного — это сколько?',some:'Куда-нибудь так куда-нибудь!'};
 const GUEST=[['Мишка','яичницу'],['Лиса','блинчики'],['Зайчик','морковный суп'],['Лягушонок','похлёбку'],['Панды-близнецы','пельмени'],['Львёнок и вся компания','праздничный торт']];
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -15,26 +12,36 @@ try{sides=localStorage.getItem('sides')!=='off'}catch(e){}
 function beep(f,d=.09,t='triangle'){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const iso=(x,y)=>[(x-y)*50,(x+y)*26];
 const P=a=>'M'+a.map(p=>p.join(' ')).join('L')+'Z';
-function board(k,i){const L=iso(-.5,k.h-.5),T=iso(-.5,-.5),R=iso(k.w-.5,-.5),B=iso(k.w-.5,k.h-.5),H=92;
-const x0=L[0]-10,x1=R[0]+10,y0=T[1]-H-24,y1=B[1]+20;let s=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="img" aria-label="Кухня">`;
-const wall=(a,b,f)=>`<path d="${P([a,b,[b[0],b[1]-H],[a[0],a[1]-H]])}" fill="var(--${f})"/><path d="M${a[0]} ${a[1]-H}L${b[0]} ${b[1]-H}" stroke="var(--beam)" stroke-width="6" stroke-linecap="round"/>`;
-const at=(a,b,t,up)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-up];
-const win=(a,b,t)=>{const d=13/Math.hypot(b[0]-a[0],b[1]-a[1]),p=at(a,b,t-d,28),r=at(a,b,t+d,28);return `<path d="M${p}L${r}l0 -30Q${(p[0]+r[0])/2} ${(p[1]+r[1])/2-52} ${p[0]} ${p[1]-30}Z" fill="var(--glass)" stroke="var(--beam)" stroke-width="3.5"/><path d="M${at(a,b,t,28)}l0 -40" stroke="var(--beam)" stroke-width="2.5"/>`};
-const lamp=(a,b,t)=>{const p=at(a,b,t,H);return `<path d="M${p}v20" stroke="var(--beam)" stroke-width="2"/><circle cx="${p[0]}" cy="${p[1]+27}" r="17" fill="#ffd97a" opacity=".25"/><circle cx="${p[0]}" cy="${p[1]+27}" r="7.5" fill="#ffe9ad"/>`};
-s+=wall(L,T,'wallA')+wall(T,R,'wallB')+win(L,T,.5)+win(T,R,.3)+win(T,R,.72)+lamp(L,T,.82)+lamp(T,R,.5);
+function board(k,i){const L=iso(-.5,k.h-.5),T=iso(-.5,-.5),R=iso(k.w-.5,-.5),B=iso(k.w-.5,k.h-.5),H=104;
+const x0=L[0]-10,x1=R[0]+10,y0=T[1]-H-24,y1=B[1]+20,night=LS.look==='evening',win=night?'win-night':'win-day';
+let s=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="img" aria-label="Кухня">`;
+// плоская картинка, «положенная» на стену или пол: u и v — стороны параллелограмма
+const tex=(n,o,u,v,crop=1)=>`<svg x="0" y="0" width="1.004" height="1.004" viewBox="${(1-crop)/2} 0 ${crop} 1" preserveAspectRatio="none" overflow="hidden"><image href="${IMG}${n}.webp" width="1" height="1" preserveAspectRatio="none"/></svg>`;
+// стена из секций по две клетки; окна и полки — объёмные спрайты поверх гладкой стены.
+// Они нарисованы для правой стены; для левой зеркалятся, skewY доводит наклон до изометрии.
+const DECOR={'win-day':[205,300],'win-night':[205,300],'shelf':[300,193]};
+const wall=(a,tiles,up,names)=>{let out='',t=0,j=0;while(t<tiles){const len=Math.min(2,tiles-t),ux=50*len,uy=(up?-26:26)*len,x=a[0]+50*t,y=a[1]+(up?-26:26)*t;
+out+=`<g transform="matrix(${ux} ${uy} 0 ${H} ${x} ${y-H})">${tex('wall-plain','0 0','1 0','0 1',len===2?1:.56)}</g>`;
+const d=names[j++%names.length];
+if(d&&!(len===1&&d==='shelf')){const [iw,ih]=DECOR[d],w=Math.min(d==='shelf'?78:52,42*len),h=w*ih/iw;
+out+=`<g transform="translate(${x+ux/2} ${y+uy/2-H*(d==='shelf'?.55:.5)}) scale(${up?-1:1} 1) skewY(9)"><image href="${IMG}${d}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/></g>`}
+t+=len}return out};
+s+=`<g class="room">${wall(L,k.h,true,[win,null])}<path d="${P([L,T,[T[0],T[1]-H],[L[0],L[1]-H]])}" fill="#3a1d05" opacity=".13"/>${wall(T,k.w,false,['shelf',win])}<path class="haze" d="${P([L,T,R,[R[0],R[1]-H],[T[0],T[1]-H],[L[0],L[1]-H]])}"/></g>`;
+s+=`<path d="M${L[0]} ${L[1]-H}L${T[0]} ${T[1]-H}L${R[0]} ${R[1]-H}" fill="none" stroke="var(--beam)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
 const sum=k.w+k.h-1,cells=[];for(let d=0;d<sum;d++)for(let x=0;x<k.w;x++){const y=d-x;if(y>=0&&y<k.h)cells.push([x,y])}
-for(const [x,y] of cells){const [a,b]=iso(x,y);s+=`<g transform="translate(${a} ${b})"><path d="M-50 0L0 26L50 0V11L0 37L-50 11Z" style="fill:var(--side)"/><path d="M0 -26L50 0L0 26L-50 0Z" style="fill:var(--${(x+y)%2?'tileB':'tileA'});stroke:var(--side)"/></g>`}
+for(const [x,y] of cells){const [a,b]=iso(x,y);s+=`<g transform="translate(${a} ${b})"><path d="M-50 0L0 26L50 0V11L0 37L-50 11Z" style="fill:var(--side)"/><g class="room"><g transform="matrix(50 26 -50 26 0 -26)">${tex('floor-a','0 0','1 0','0 1')}</g>${(x+y)%2?`<g opacity=".42" transform="matrix(50 26 -50 26 0 -26)">${tex('floor-b','0 0','1 0','0 1')}</g>`:''}</g><path d="M0 -26L50 0L0 26L-50 0Z" class="haze" stroke="var(--side)" stroke-width="1.6"/></g>`}
 const img=(n,x,y,w,h,c='')=>`<image ${c?`class="${c}"`:''} href="${IMG}${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+for(const [x,y] of cells)if([...k.tables,...k.stoves].some(q=>q+''===x+','+y)){const [a,b]=iso(x,y);s+=`<ellipse cx="${a}" cy="${b+6}" rx="36" ry="17" fill="#2a1200" opacity=".3"/>`}
 s+='<path class="arrow" fill="var(--acc)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><g class="objects">';let t=0;
 for(const [x,y] of cells){const [a,b]=iso(x,y),key=x+','+y;
 if(k.tables.some(q=>q+''===key))s+=`<g data-d="${x+y}" transform="translate(${a} ${b})">${(t++)%2?img('crate',-37,-40,76,58):img('table',-40,-48,80,71)}</g>`;
-if(k.stoves.some(q=>q+''===key))s+=`<g class="stove" data-k="${key}" data-d="${x+y}" transform="translate(${a} ${b})"><g ${y===0&&x>0?'transform="scale(-1 1)"':''}>${img('stove-off',-32,-59,64,76,'off')}${img('stove-on',-32,-63,64,80.5,'on')}</g><g class="dish">${img('dish'+i,-20,-102,40,38)}<g class="steam" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"><path d="M-6 -102q-5-5 0-10"/><path d="M7 -102q-5-5 0-10"/></g></g></g>`}
-s+=`<g class="bot"><ellipse rx="21" ry="9" cy="6" fill="#0004"/><g class="body">${[0,1,2,3].map(d=>img('bot'+d,-27,-91,54,101,'v'+d)).join('')}</g></g></g><g class="compass">${[['sl','cl','Л'],['sr','cr','П']].map(([k,c,t])=>`<g class="${k}"><circle r="11" fill="var(--${c})" stroke="#fff" stroke-width="2"/><text y="4.5" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${t}</text></g>`).join('')}</g></svg>`;
+if(k.stoves.some(q=>q+''===key))s+=`<g class="stove" data-k="${key}" data-d="${x+y}" transform="translate(${a} ${b})">${img('stove-off',-31,-43.5,62,63.5,'off')}${img('stove-on',-31,-55.2,62,75.2,'on')}<g class="dish">${img('dish'+i,9,-68,28,27)}<g class="steam" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"><path d="M18 -68q-4-4 0-8"/><path d="M28 -68q-4-4 0-8"/></g></g></g>`}
+s+=`<g class="bot"><ellipse rx="21" ry="9" cy="6" fill="#0004"/><g class="body">${[0,1,2,3].map(d=>img('bot'+d,-27,-91,54,101,'v'+d)).join('')}</g></g></g><g class="compass">${['l','r'].map(k=>`<g class="s${k}"><image href="${IMG}sign-${k}.webp" x="-14" y="-14" width="28" height="28"/></g>`).join('')}</g></svg>`;
 return el(s)}
 function place(v){const [a,b]=iso(v.x,v.y),[ux,uy]=DIR[v.d];v.bot.style.transform=`translate(${a}px,${b}px)`;
 const at=(f,w)=>{const [i,j]=iso(ux*f-uy*w,uy*f+ux*w);return (a+i)+' '+(b+j)};
 v.arrow.setAttribute('d',`M${at(.88,0)}L${at(.5,.24)}L${at(.5,-.24)}Z`);
-[['.sl',3],['.sr',1]].forEach(([k,t])=>{const [ox,oy]=DIR[(v.d+t)%4],[i,j]=iso(ox*.68,oy*.68);v.svg.querySelector(k).style.transform=`translate(${a+i}px,${b+j}px)`});
+[['.sl',3],['.sr',1]].forEach(([k,t])=>{const [ox,oy]=DIR[(v.d+t)%4],[i,j]=iso(ox*.68,oy*.68);v.svg.querySelector(k).style.transform=`translate(${a+Math.sign(i)*39}px,${b-36+j*.4}px)`});
 // у каждого направления свой рисунок
 v.bot.dataset.dir=v.d;
 // кто ближе к зрителю, тот рисуется поверх робота (двигаем предметы, а не робота, чтобы не рвать анимацию)
@@ -43,9 +50,9 @@ v.svg.querySelectorAll('.stove').forEach(s=>s.classList.toggle('lit',v.lit.has(s
 const tools=()=>`<button id="snd" aria-label="Звук">${sound?'🔊':'🔇'}</button><button id="theme"></button>`;
 function wireTools(){const b=q('#snd');b.onclick=()=>{sound=!sound;b.textContent=sound?'🔊':'🔇'};window.wireTheme()}
 function level(){const L=LV[n],g=GUEST[n];let prog=[],busy=false,stop=false,fails=0,views=[],step=0,stepping=false;
-app.innerHTML=`<div class="play ${LS.look||''}${sides?'':' nosides'}"><div class="top"><a class="btn" href="../index.html" aria-label="В кафе">←</a><button class="order" id="task">${pic('guest'+n,'face')}<span><b>${g[0]}: ${g[1]}</b><small>Уровень ${n+1} из ${LV.length} · задание ⓘ</small></span></button><div class="dots">${LV.map((_,i)=>`<i class="${i<n?'done':i===n?'cur':''}"></i>`).join('')}</div>${L.cmds.includes('L')?'<button id="sides" aria-label="Подсказки лево и право">Л·П</button>':''}${tools()}</div>
+app.innerHTML=`<div class="play ${LS.look||''}${sides?'':' nosides'}"><div class="top"><a class="btn" href="../index.html" aria-label="В кафе">←</a><button class="order" id="task">${pic('guest'+n,'face')}<span><b>${g[0]}: ${g[1]}</b><small>Уровень ${n+1} из ${LV.length} · задание ⓘ</small></span></button><div class="dots">${LV.map((_,i)=>`<i class="${i<n?'done':i===n?'cur':''}"></i>`).join('')}</div>${L.cmds.includes('L')?'<button id="sides" aria-label="Компас: где у робота лево и право">🧭 Компас</button>':''}${tools()}</div>
 <div class="stage"><div class="boards"></div><div class="bubble" id="msg" aria-live="polite">Шеф, диктуйте рецепт!</div></div>
-<div class="panel"><div class="pal" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">▶ Пуск</button><button id="step">👣 Шаг</button><button id="del" aria-label="Убрать последний блок">⌫</button><button id="clear" aria-label="Мусорка: перетащите блок сюда или нажмите, чтобы очистить всё">🗑</button>${L.cmds.includes('bored')?'<button id="stop" hidden>⏹ Стоп</button>':''}</div></div></div>`;
+<div class="panel"><div class="pal" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">${pic('ic-run','tok')} Пуск</button><button id="step">${pic('ic-step','tok')} Шаг</button><button id="del" aria-label="Убрать последний блок">${pic('ic-del','tok')}</button><button id="clear" aria-label="Мусорка: перетащите блок сюда или нажмите, чтобы очистить всё">${pic('ic-bin','tok')}</button>${L.cmds.includes('bored')?'<button id="stop" hidden>⏹ Стоп</button>':''}</div></div></div>`;
 wireTools();
 L.kitchens.forEach(k=>{const svg=board(k,n);q('.boards').append(svg);views.push({k,svg,bot:svg.querySelector('.bot'),arrow:svg.querySelector('.arrow')})});
 const msg=t=>{const m=q('#msg');m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')};
@@ -99,7 +106,7 @@ q('#step').onclick=async()=>{if(busy||!prog.length)return;if(!stepping||step===0
 if(step>=prog.length){stepping=false;step=0;draw();lock(false);q('#step').disabled=false;return result()}const at=step;lock(false);q('#step').disabled=false;step=at};
 const brief=()=>{const o=el(`<div class="modal"><div class="card brief"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><h2>${g[0]} ${n>3?'заказывают':'заказывает'} ${g[1]}</h2>${L.prop?`<p class="badge">Проверяем свойство: <b>${L.prop}</b></p>`:''}<p>${L.say}</p><button class="go" id="go">Готовить!</button></div></div>`);app.append(o);o.querySelector('#go').onclick=()=>{o.remove();beep(600)}};
 q('#task').onclick=()=>{if(!busy)brief()};
-if(q('#sides')){const b=q('#sides'),show=()=>{b.setAttribute('aria-pressed',sides);q('.play').classList.toggle('nosides',!sides)};show();b.onclick=()=>{sides=!sides;try{localStorage.setItem('sides',sides?'on':'off')}catch(e){}show();msg(sides?'«Л» и «П» на полу: это лево и право робота.':'Подсказки сторон выключены.')}}
+if(q('#sides')){const b=q('#sides'),show=()=>{b.setAttribute('aria-pressed',sides);q('.play').classList.toggle('nosides',!sides)};show();b.onclick=()=>{sides=!sides;try{localStorage.setItem('sides',sides?'on':'off')}catch(e){}show();msg(sides?'Компас включён: «Л» и «П» — лево и право робота.':'Компас выключен. Ориентируйся сам!')}}
 if(q('#stop'))q('#stop').onclick=()=>stop=true;
 reset();draw();msg('Тащите блоки в программу или нажимайте на них.');brief()}
 function finish(){const total=score.reduce((a,b)=>a+b,0);
