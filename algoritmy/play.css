@@ -39,3 +39,11 @@
 .compass g{transition:transform .35s cubic-bezier(.4,1.4,.6,1)}
 @media (max-height:500px){.intro .hero{max-height:30vh;margin-bottom:6px}.intro h1{margin:2px 0}.intro .card{padding:8px 12px;margin-bottom:8px}.intro header .btn,.intro header button{min-height:36px}}
 [hidden]{display:none!important}
+/* окно задания, мусорка, подсказки сторон, вечерняя кухня */
+.top .order{justify-content:flex-start;text-align:left;border:0;background:none;padding:0;font-weight:400}
+.brief{max-width:440px}.badge{display:inline-block;padding:4px 12px;border-radius:99px;border:2px dashed var(--acc)}
+#sides[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.nosides .compass{display:none}
+.compass circle{fill:#fff3df;stroke-width:3}.compass .sl circle{stroke:var(--cl)}.compass .sr circle{stroke:var(--cr)}.compass .sl text{fill:#1f6fd1}.compass .sr text{fill:#8b3fc4}.compass circle{filter:drop-shadow(0 2px 0 #0003)}
+#clear{font-size:1.3em;min-width:56px;transition:transform .2s}#clear.drop{border-color:var(--acc);border-style:dashed;transform:scale(1.15)}#clear.hot{background:var(--acc);transform:scale(1.35)}
+.play.evening{--wallA:#5b4a75;--wallB:#6d5a88;--beam:#3f2c22;--glass:#232f5e;--tileA:#b9825c;--tileB:#a9734f;--side:#6f4a33}
