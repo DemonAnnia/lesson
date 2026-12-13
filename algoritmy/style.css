@@ -1,0 +1,15 @@
+:root{--bg:#fff7ec;--card:#fff;--ink:#2c2233;--mut:#6e6276;--line:#eadfd0;--acc:#e8572e;--on:#fff;--tileA:#f6e2bd;--tileB:#eed3a2;--side:#c9a46e;--ok:#1d8a5a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17131f;--card:#231d30;--ink:#f3edf7;--mut:#ada2ba;--line:#3b3150;--acc:#ff8a5c;--on:#22100a;--tileA:#4a3f63;--tileB:#40365a;--side:#2b2440;--ok:#5fd8a0}}
+:root[data-theme=dark]{--bg:#17131f;--card:#231d30;--ink:#f3edf7;--mut:#ada2ba;--line:#3b3150;--acc:#ff8a5c;--on:#22100a;--tileA:#4a3f63;--tileB:#40365a;--side:#2b2440;--ok:#5fd8a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,.4vw + 14px,19px)/1.45 system-ui,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1100px;margin:auto;padding:clamp(12px,2.5vw,28px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:clamp(1.3em,3vw,2em);margin:.3em 0}
+a{color:inherit}button,.btn{font:inherit;font-weight:700;min-height:48px;min-width:48px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.go{background:var(--acc);border-color:var(--acc);color:var(--on)}button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}.mut{color:var(--mut)}
+.game{display:grid;gap:14px}@media (min-width:900px){.game{grid-template-columns:1.25fr 1fr;align-items:start}.stage{position:sticky;top:12px}}
+.boards{display:flex;gap:8px;flex-wrap:wrap}.boards svg{flex:1 1 240px;min-width:0;max-height:52vh}
+.row{display:flex;flex-wrap:wrap;gap:8px}#prog{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:6px;margin:10px 0;counter-reset:n}#prog button{counter-increment:n}#prog button::before{content:counter(n)".";color:var(--mut);font-weight:400}#prog button.now{background:var(--acc);color:var(--on)}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}.dots i.done{background:var(--ok)}.dots i.cur{background:var(--acc)}
+.map{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.map .card{margin:0;text-decoration:none;display:block}.map .soon{opacity:.55}
+.hero{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:20px;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
