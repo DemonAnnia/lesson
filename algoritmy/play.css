@@ -80,3 +80,9 @@ textarea{width:100%;font:inherit;border-radius:10px;border:2px solid var(--line)
 .pal.many{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}.pal.many button{min-height:44px;padding:2px}.pal.many small{font-size:10px}.pal.many .turn{width:1.4em;height:1.4em}
 .body.hop{animation:hop .4s ease-out}@keyframes hop{50%{transform:translateY(-30px)}}
 @media (max-height:500px){#prog .tile.loop{font-size:11px}.pal.many{grid-template-columns:repeat(5,1fr);gap:4px}.pal.many button{min-height:36px}.pal.many .turn{width:1.2em;height:1.2em}}
+
+.turn{object-fit:contain}
+.wn{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-look=light]) .wn{display:inline}:root:not([data-look=light]) .wd{display:none}}
+:root[data-look=dark] .wn{display:inline}:root[data-look=dark] .wd{display:none}
+#prog .tile.bad .turn{width:22px;height:22px;display:inline-block;vertical-align:middle;margin-right:4px}

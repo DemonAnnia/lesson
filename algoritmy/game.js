@@ -22,18 +22,18 @@ function beep(f,d=.09,t='triangle'){if(!sound)return;try{ac=ac||new AudioContext
 const iso=(x,y)=>[(x-y)*50,(x+y)*26];
 const P=a=>'M'+a.map(p=>p.join(' ')).join('L')+'Z';
 function board(k,i){const L=iso(-.5,k.h-.5),T=iso(-.5,-.5),R=iso(k.w-.5,-.5),B=iso(k.w-.5,k.h-.5),H=104;
-const x0=L[0]-10,x1=R[0]+10,y0=T[1]-H-24,y1=B[1]+20,night=LS.look==='evening',win=night?'win-night':'win-day';
+const x0=L[0]-10,x1=R[0]+10,y0=T[1]-H-24,y1=B[1]+20,win='win';
 let s=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="img" aria-label="Кухня">`;
 // плоская картинка, «положенная» на стену или пол: u и v — стороны параллелограмма
 const tex=(n,o,u,v,crop=1)=>`<svg x="0" y="0" width="1.004" height="1.004" viewBox="${(1-crop)/2} 0 ${crop} 1" preserveAspectRatio="none" overflow="hidden"><image href="${IMG}${n}.webp" width="1" height="1" preserveAspectRatio="none"/></svg>`;
 // стена из секций по две клетки; окна и полки — объёмные спрайты поверх гладкой стены.
 // Они нарисованы для правой стены; для левой зеркалятся, skewY доводит наклон до изометрии.
-const DECOR={'win-day':[205,300],'win-night':[205,300],'shelf':[300,193]};
+const DECOR={'win':[205,300],'shelf':[300,193]};
 const wall=(a,tiles,up,names)=>{let out='',t=0,j=0;while(t<tiles){const len=Math.min(2,tiles-t),ux=50*len,uy=(up?-26:26)*len,x=a[0]+50*t,y=a[1]+(up?-26:26)*t;
 out+=`<g transform="matrix(${ux} ${uy} 0 ${H} ${x} ${y-H})">${tex('wall-plain','0 0','1 0','0 1',len===2?1:.56)}</g>`;
 const d=names[j++%names.length];
 if(d&&!(len===1&&d==='shelf')){const [iw,ih]=DECOR[d],w=Math.min(d==='shelf'?78:52,42*len),h=w*ih/iw;
-out+=`<g transform="translate(${x+ux/2} ${y+uy/2-H*(d==='shelf'?.55:.5)}) scale(${up?-1:1} 1) skewY(9)"><image href="${IMG}${d}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/></g>`}
+out+=`<g transform="translate(${x+ux/2} ${y+uy/2-H*(d==='shelf'?.55:.5)}) scale(${up?-1:1} 1) skewY(9)">${d==='win'?['day','night'].map(m=>`<image class="w${m[0]}" href="${IMG}win-${m}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`).join(''):`<image href="${IMG}${d}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`}</g>`}
 t+=len}return out};
 s+=`<g class="room">${wall(L,k.h,true,[win,null])}<path d="${P([L,T,[T[0],T[1]-H],[L[0],L[1]-H]])}" fill="#3a1d05" opacity=".13"/>${wall(T,k.w,false,['shelf',win])}<path class="haze" d="${P([L,T,R,[R[0],R[1]-H],[T[0],T[1]-H],[L[0],L[1]-H]])}"/></g>`;
 s+=`<path d="M${L[0]} ${L[1]-H}L${T[0]} ${T[1]-H}L${R[0]} ${R[1]-H}" fill="none" stroke="var(--beam)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -80,7 +80,7 @@ const msg=t=>{const m=q('#msg');m.textContent=t;m.classList.remove('pop');void m
 const reset=()=>{step=0;next=null;views.forEach(v=>{[v.x,v.y,v.d]=v.k.s;v.lit=new Set();v.got=new Set();v.out=false;place(v)})};
 let drag=null;
 const num=i=>prog.slice(0,i+1).filter(t=>t!=='Z').length;
-function draw(now){const box=q('#prog');let inb=false;const body=prog.map(c=>{if(isLoop(c)){inb=true;return false}if(c==='Z'){inb=false;return false}return inb});box.replaceChildren(...prog.map((c,i)=>{if(c==='Z')return el(`<span class="tile cap${i===now?' now':''}" aria-hidden="true">↩</span>`);const b=el(`<button class="tile b-${c}${isLoop(c)?' loop':bad(c)?' bad':''}${body[i]?' in':''}${i===now?' now':''}" title="${C(c)[1]}" aria-label="${num(i)}: ${C(c)[1]}"><i>${num(i)}</i>${isLoop(c)?`<span>${C(c)[1]}${prog[i+1]==='Z'?'<br><small>тяни команды сюда</small>':''}</span>`:bad(c)?`<span>${C(c)[1]}</span>`:icon(c)}</button>`);b.onpointerdown=e=>grab(e,c,i);b.onclick=e=>{if(!e.detail)tap(c,i)};return b}));
+function draw(now){const box=q('#prog');let inb=false;const body=prog.map(c=>{if(isLoop(c)){inb=true;return false}if(c==='Z'){inb=false;return false}return inb});box.replaceChildren(...prog.map((c,i)=>{if(c==='Z')return el(`<span class="tile cap${i===now?' now':''}" aria-hidden="true">↩</span>`);const b=el(`<button class="tile b-${c}${isLoop(c)?' loop':bad(c)?' bad':''}${body[i]?' in':''}${i===now?' now':''}" title="${C(c)[1]}" aria-label="${num(i)}: ${C(c)[1]}"><i>${num(i)}</i>${isLoop(c)?`<span>${C(c)[1]}${prog[i+1]==='Z'?'<br><small>тяни команды сюда</small>':''}</span>`:bad(c)?`<span>${String(C(c)[0]).startsWith('<img')?C(c)[0]:''}${C(c)[1]}</span>`:icon(c)}</button>`);b.onpointerdown=e=>grab(e,c,i);b.onclick=e=>{if(!e.detail)tap(c,i)};return b}));
 for(let i=prog.length;i<L.max;i++)box.append(el('<span class="empty"></span>'));box.children[now??Math.max(prog.length-1,0)]?.scrollIntoView({block:'nearest'})}
 const edited=()=>{reset();draw()};
 function tap(c,from){if(busy)return;if(from!==null)return msg(`«${C(c)[1]}». Перетащите блок на новое место или в мусорку, чтобы убрать.`);
