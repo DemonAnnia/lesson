@@ -3,9 +3,9 @@ const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstE
 const IMG='img/',pic=(n,c,alt='')=>`<img class="${c}" src="${IMG}${n}.webp" alt="${alt}" draggable="false">`;
 const CMD={F:['','вперёд'],L:['','налево'],R:['','направо'],A:['','зажечь'],J:['⤴️','прыжок'],T:['✋','взять'],
 P2:['🔁×2','повторить ×2'],P3:['🔁×3','повторить ×3'],P4:['🔁×4','повторить ×4'],PU:['🔁🔥?','повторять до плиты'],PX:['♾️','повторять без конца'],
-whole:['🍲','приготовь всё'],abit:['🤏','пройди немного'],wj:['🐇','где-то прыгни']};
+whole:['🍲','приготовь всё'],abit:['🤏','пройди немного'],wj:['🐇','где-то прыгни'],stir:['🥄','мешай суп']};
 const isLoop=c=>c[0]==='P',HZ=24;
-['F','L','R','A'].forEach(c=>CMD[c][0]=pic('ic-'+c,'turn'));
+['F','L','R','A','J','T','stir'].forEach(c=>CMD[c][0]=pic('ic-'+c,'turn'));
 const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',J:'Прыг!',T:'Беру!',A:'Огонь!',abit:'Немного — это сколько?',wj:'Где-то — это где?'};
 const GUEST=[['Мишка','яичницу'],['Лиса','блинчики'],['Зайчик','морковный суп'],['Лягушонок','похлёбку'],['Панды-близнецы','пельмени'],['Львёнок и вся компания','праздничный торт']];
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -50,7 +50,7 @@ if(z)s+=`<g data-d="${x+y}" transform="translate(${a} ${b})"><path d="M-50 ${-z}
 if(has(k.tables,x,y))s+=`<g ${at}>${shadow}${(t++)%2?img('crate',-37,-40,76,58):img('table',-40,-48,80,71)}</g>`;
 if(has(k.stoves,x,y))s+=`<g class="stove target" data-k="${key}" ${at}>${shadow}${img('stove-off',-31,-43.5,62,63.5,'off')}${img('stove-on',-31,-55.2,62,75.2,'on')}<g class="dish">${img('dish'+i,9,-68,28,27)}<g class="steam" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"><path d="M18 -68q-4-4 0-8"/><path d="M28 -68q-4-4 0-8"/></g></g></g>`;
 if(has(k.guests,x,y))s+=`<g class="target" data-k="${key}" ${at}>${shadow}${img('guest'+i,-30,-58,60,68)}<g class="dish">${img('dish'+i,4,-22,32,31)}</g></g>`;
-const it=(k.items||[]).find(q=>q.at+''===key);if(it)s+=`<g class="item" data-k="${key}" ${at}>${shadow}<circle cy="-14" r="20" fill="#fff4e2" stroke="#3b2438" stroke-width="3"/><text y="-4" text-anchor="middle" font-size="27">${it.e}</text></g>`}
+const it=(k.items||[]).find(q=>q.at+''===key);if(it)s+=`<g class="item" data-k="${key}" ${at}>${img('item-'+({'🥕':'carrot','🥔':'potato','🧅':'onion'}[it.e]||'carrot'),-36,-50,72,63)}</g>`}
 s+=`<g class="bot"><ellipse rx="21" ry="9" cy="6" fill="#0004"/><g class="body">${[0,1,2,3].map(d=>img('bot'+d,-27,-91,54,101,'v'+d)).join('')}${k.tray?`<image href="${IMG}dish${i}.webp" x="4" y="-50" width="28" height="27"/>`:''}</g></g></g><path class="arrow" fill="var(--acc)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><g class="compass">${['l','r'].map(k=>`<g class="s${k}"><image href="${IMG}sign-${k}.webp" x="-14" y="-14" width="28" height="28"/></g>`).join('')}</g></svg>`;
 return el(s)}
 const inList=(a,x,y)=>(a||[]).some(q=>q+''===x+','+y),high=(k,x,y)=>inList(k.up,x,y)?HZ:0;
@@ -68,9 +68,9 @@ const tools=()=>`<button id="snd" aria-label="Звук">${sound?'🔊':'🔇'}</
 function wireTools(){const b=q('#snd');b.onclick=()=>{sound=!sound;b.textContent=sound?'🔊':'🔇';try{localStorage.setItem('sound',sound?'on':'off')}catch(e){}};window.wireTheme()}
 function level(){const L=LV[n],g=GUEST[n];
 // на некоторых уровнях у команды другой смысл: официант вместо «зажечь» «подаёт»
-const C=c=>c==='A'&&L.act?[pic('dish'+n,'turn'),L.act]:CMD[c],icon=c=>'FLRA'.includes(c)?C(c)[0]:`<span>${C(c)[0]}</span>`;
+const C=c=>c==='A'&&L.act?[pic('dish'+n,'turn'),L.act]:CMD[c],icon=c=>String(C(c)[0]).startsWith('<img')?C(c)[0]:`<span>${C(c)[0]}</span>`;
 let it=null,next=null;
-const bad=c=>['whole','abit','wj'].includes(c)||(L.unknown||[]).includes(c);let prog=[...(L.start||[])],busy=false,fails=0,views=[],step=0,stepping=false;
+const bad=c=>['whole','abit','wj','stir'].includes(c)||(L.unknown||[]).includes(c);let prog=[...(L.start||[])],busy=false,fails=0,views=[],step=0,stepping=false;
 app.innerHTML=`<div class="play ${LS.look||''}${sides?'':' nosides'}"><div class="top"><button data-go="${sid}" aria-label="К списку уровней">←</button><button class="order" id="task">${pic('guest'+n,'face')}<span><b>${g[0]}: ${g[1]}</b><small>Уровень ${n+1} из ${LV.length} · задание ⓘ</small></span></button><div class="dots">${LV.map((_,i)=>`<i class="${i===n?'cur':save.done[i]?'done':''}"></i>`).join('')}</div>${L.kitchens[0]?'<button id="sides" aria-label="Компас: где у робота лево и право">🧭 Компас</button>':''}${tools()}</div>
 <div class="stage"><div class="boards"></div><div class="bubble" id="msg" aria-live="polite">Шеф, диктуйте рецепт!</div></div>
 <div class="panel"><div class="pal${L.cmds.length>6?' many':''}" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">${pic('ic-run','tok')} Пуск</button><button id="step">${pic('ic-step','tok')} Шаг</button><button id="del" aria-label="Убрать последний блок">${pic('ic-del','tok')}</button><button id="clear" aria-label="Мусорка: перетащите блок сюда или нажмите, чтобы очистить всё">${pic('ic-bin','tok')}</button></div></div></div>`;
@@ -136,11 +136,12 @@ const lock=b=>{busy=b;['#run','#del','#clear'].forEach(s=>q(s).disabled=b);if(!s
 const untouched=()=>L.start&&prog.join()===L.start.join();
 const fail=t=>{if(!untouched())fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(untouched()?`${t} Это нарушает свойство «${L.prop}»: ${L.todo}`:fails<2?t:`${t} Подсказка, начни так: ${[...LV[n].hint].slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7))).map(c=>C(c)[1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
 async function one(p){const c=prog[p.i];draw(p.i);
+if(c==='stir')return 'Мешаю суп, мешаю… Когда остановиться, не сказано. Такая программа сама не закончится!';
 if(c==='whole')return '«Приготовь всё»? Это не один шаг! Разбей на команды, которые я делаю по одной.';
 if((L.unknown||[]).includes(c))return `«${C(c)[1]}»? Не понимаю! Официант такой команды не знает.`;
 msg(SAY[c]);const count=()=>views.reduce((a,v)=>a+v.lit.size+v.got.size,0),before=count();
 for(const [j,v] of views.entries()){if(v.out)continue;const e=exec(v,c);if(e){if(p.wander){v.d=(v.d+1)%4;continue}
-return prog.some(c=>c==='abit'||c==='wj')?'Бах! Неточная команда увела меня не туда. В другой раз будет иначе.':views.length>1?`${e} (${j?'правая':'левая'} кухня: лестницы разной длины)`:e}}
+return prog.some(c=>c==='abit'||c==='wj')?'Бах! Неточная команда увела меня не туда. В другой раз будет иначе.':views.length>1?`${e} (${j?"правая":"левая"} кухня)`:e}}
 views.forEach(place);
 if(count()>before){beep(660,.12);setTimeout(()=>beep(990,.15),110)}else if(c==='A'){msg(L.act?'Передо мной нет гостя…':'Передо мной нет плиты…')}else if(c==='T')msg('Передо мной нечего брать…');else beep(400,.05);
 await wait(430);return ''}
