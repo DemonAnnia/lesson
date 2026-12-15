@@ -86,3 +86,22 @@ textarea{width:100%;font:inherit;border-radius:10px;border:2px solid var(--line)
 @media (prefers-color-scheme:dark){:root:not([data-look=light]) .wn{display:inline}:root:not([data-look=light]) .wd{display:none}}
 :root[data-look=dark] .wn{display:inline}:root[data-look=dark] .wd{display:none}
 #prog .tile.bad .turn{width:22px;height:22px;display:inline-block;vertical-align:middle;margin-right:4px}
+
+/* виды записи алгоритма */
+.reccard{margin:8px 0;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;max-height:46vh;overflow:auto}
+.rec{font-size:15px;line-height:1.5;color:var(--ink)}
+.rec.words{margin:0;padding-left:1.4em}.rec.words li{margin:2px 0}
+.rec.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px}
+.rec .fl{display:inline-block;padding:4px 10px;border:2px solid var(--ink);background:var(--card);font-weight:600;font-size:13px}
+.rec .oval{border-radius:99px}.rec .box{border-radius:6px}
+.rec .ar{color:var(--mut);font-weight:700}
+.rec.code{font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.55}.rec.code .in{padding-left:1.6em}
+.rec select{font:inherit;font-size:13px;max-width:100%;padding:3px 6px;border-radius:8px;border:2px solid var(--acc);background:var(--card);color:var(--ink)}
+.rec select.wrong{border-color:#e5484d;background:color-mix(in srgb,#e5484d 14%,var(--card))}
+.pal.recpal{display:block;overflow:auto;padding:8px 10px;border:2px dashed var(--line);border-radius:14px;max-height:48%}
+.pal.recpal .rec.words{columns:2;column-gap:14px;font-size:13px}.pal.recpal .rec.words li{break-inside:avoid}
+#recbtn{white-space:nowrap}
+@media (max-height:500px){.rec{font-size:13px}.rec.code{font-size:12px;line-height:1.4}.rec.code .in{padding-left:1.2em}.pal.recpal{max-height:55%;padding:6px 8px}.reccard{max-height:40vh;padding:8px}}
+
+.panel.wr #prog{display:none}.panel.wr .pal.recpal{flex:1;max-height:none;min-height:0}
+.pal.recpal .rec.flow .fl{font-size:12px;padding:3px 6px}.pal.recpal .rec select{font-size:12px;padding:2px 4px}
