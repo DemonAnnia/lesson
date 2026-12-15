@@ -13,7 +13,7 @@ a{color:inherit}button,.btn{font:inherit;font-weight:700;min-height:48px;min-wid
 .map{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.map .card{margin:0;text-decoration:none;display:block}.map .soon{opacity:.55}
 .hero{display:block;width:100%;max-height:420px;object-fit:cover;object-position:center 40%;border-radius:20px;margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-table{width:100%;border-collapse:collapse}th,td{border-bottom:2px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.ic{width:28px;height:28px;object-fit:contain;vertical-align:middle}.qr{width:min(260px,70vw);height:auto;background:#fff;border-radius:12px;display:block}.links .btn{margin:0 4px 6px 0}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:2px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.ic{width:28px;height:28px;object-fit:contain;vertical-align:middle}.links .btn{margin:0 4px 6px 0}
 /* прокрутка работает, но полос не видно */
 *{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{width:0;height:0;display:none}

@@ -133,3 +133,10 @@ textarea{width:100%;font:inherit;border-radius:10px;border:2px solid var(--line)
 .pal .rec .pick img{width:20px;height:20px;flex:none}
 @media (max-height:500px){.pal .rec .pick{min-height:26px;padding:2px 7px}}
 @media (max-height:500px){.pal.recpal .rec.flow{columns:3;column-gap:4px}.pal.recpal .rec.flow .fl{padding:2px 4px}.pal.recpal .rec.flow .pick{padding:2px 5px;font-size:12px}}
+
+details.more{margin:6px 0;text-align:left}details.more summary{cursor:pointer;color:var(--acc);font-weight:700;min-height:32px;display:flex;align-items:center}
+@media (max-height:500px){
+.hub .hero,.hero{max-height:26vh;width:100%;object-fit:cover}
+.top button,.top .btn,header button{min-height:44px}
+.hub h1{margin:2px 0;font-size:22px}
+}

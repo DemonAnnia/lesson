@@ -77,9 +77,9 @@ function level(){const L=LV[n],g=GUEST[n];
 const C=c=>c==='A'&&L.act?[pic('dish'+n,'turn'),L.act]:CMD[c],icon=c=>String(C(c)[0]).startsWith('<img')?C(c)[0]:`<span>${C(c)[0]}</span>`;
 let it=null,next=null;
 const bad=c=>['whole','abit','wj','stir'].includes(c)||(L.unknown||[]).includes(c);let prog=[...(L.start||[])],busy=false,fails=0,views=[],step=0,stepping=false;
-app.innerHTML=`<div class="play ${LS.look||''}${sides?'':' nosides'}"><div class="top"><button data-go="${sid}" aria-label="К списку уровней">←</button><button class="order" id="task">${pic('guest'+n,'face')}<span><b>${g[0]}: ${g[1]}</b><small>Уровень ${n+1} из ${LV.length} · задание ⓘ</small></span></button><div class="dots">${LV.map((_,i)=>`<i class="${i===n?'cur':save.done[i]?'done':''}"></i>`).join('')}</div>${L.rec&&!L.write?'<button id="recbtn">📜 Рецепт</button>':''}${L.kitchens[0]?'<button id="sides" aria-label="Компас: где у робота лево и право">🧭 Компас</button>':''}${tools()}</div>
+app.innerHTML=`<div class="play ${LS.look||''}${sides?'':' nosides'}"><div class="top"><button data-go="${sid}" aria-label="К списку уровней">←</button><button class="order" id="task">${pic('guest'+n,'face')}<span><b>${g[0]}: ${g[1]}</b><small>Уровень ${n+1} из ${LV.length} · задание ⓘ</small></span></button><div class="dots">${LV.map((_,i)=>`<i class="${i===n?'cur':save.done[i]?'done':''}"></i>`).join('')}</div>${L.rec&&!L.write?'<button id="recbtn">Рецепт</button>':''}${L.kitchens[0]?'<button id="sides" aria-label="Компас: где у робота лево и право">🧭 Компас</button>':''}${tools()}</div>
 <div class="stage"><div class="boards"></div><div class="bubble" id="msg" aria-live="polite">Шеф, диктуйте рецепт!</div></div>
-<div class="panel${L.write?' wr':''}"><div class="pal${L.cmds.length>6?' many':''}${L.write?' recpal':''}" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">${pic('ic-run','tok')} Пуск</button><button id="step">${pic('ic-step','tok')} Шаг</button><button id="del" aria-label="Убрать последний блок"${L.write?' hidden':''}>${pic('ic-del','tok')}</button><button id="clear" aria-label="Мусорка: перетащите блок сюда или нажмите, чтобы очистить всё"${L.write?' hidden':''}>${pic('ic-bin','tok')}</button>${L.write?'<button class="go" id="chk">✔ Проверить запись</button>':''}</div></div></div>`;
+<div class="panel${L.write?' wr':''}"><div class="pal${L.cmds.length>6?' many':''}${L.write?' recpal':''}" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">${pic('ic-run','tok')} Пуск</button><button id="step">${pic('ic-step','tok')} Шаг</button><button id="del" aria-label="Убрать последний блок"${L.write?' hidden':''}>${pic('ic-del','tok')}</button><button id="clear" aria-label="Мусорка: перетащите блок сюда или нажмите, чтобы очистить всё"${L.write?' hidden':''}>${pic('ic-bin','tok')}</button>${L.write?'<button class="go" id="chk">Проверить запись</button>':''}</div></div></div>`;
 wireTools();
 L.kitchens.forEach(k=>{const svg=board(k,n);q('.boards').append(svg);svg.style.flex=`${svg.viewBox.baseVal.width} 1 0`;views.push({k,svg,bot:svg.querySelector('.bot'),arrow:svg.querySelector('.arrow')})});
 const msg=t=>{const m=q('#msg');m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')};
@@ -168,16 +168,17 @@ for(let p=go();p;p=go()){if(!alive())return;if(p.err)return fail(p.err);const e=
 q('#step').onclick=async()=>{if(busy||!prog.length)return;if(!stepping||!next){reset();const b=broken();if(b)return msg(b);stepping=true;it=walker();next=it()}
 lock(true);q('#step').disabled=true;const p=next;const e=p.err||await one(p);if(!views[0].svg.isConnected)return;if(e){next=null;return fail(e)}
 next=it();if(!next){stepping=false;draw();lock(false);q('#step').disabled=false;return result()}const keepNext=next;lock(false);q('#step').disabled=false;next=keepNext};
-const DT=L.dt||['Это значит','Что не так','Что сделать'],brief=()=>{const o=el(`<div class="modal"><div class="card brief${L.rec&&!L.write?' hasrec':''}"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><h2>${g[0]} ${n>3?'заказывают':'заказывает'} ${g[1]}</h2>${L.about?`<h3 class="prop">${L.prop}</h3><dl><dt>${DT[0]}</dt><dd>${L.about}</dd><dt>${DT[1]}</dt><dd>${L.bad}</dd><dt>Что сделать</dt><dd>${L.todo}</dd></dl>${L.rec&&!L.write?`<div class="reccard">${recHTML(L.rec)}</div>`:''}`:`<p>${L.say}</p>`}${L.write?'<p class="mut">Нажми «Пуск» и посмотри, как идёт робот.</p>':L.start?'<p class="mut">Сначала нажми «Пуск» и посмотри, что получится.</p>':''}<div class="pair"><button data-cheat>📖 Шпаргалка</button><button class="go" id="go">Готовить!</button></div></div></div>`);app.append(o);o.querySelector('#go').onclick=()=>{o.remove();beep(600)}};
+const DT=L.dt||['Это значит','Что не так','Что сделать'],brief=()=>{const o=el(`<div class="modal"><div class="card brief${L.rec&&!L.write?' hasrec':''}"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><h2>${g[0]} ${n>3?'заказывают':'заказывает'} ${g[1]}</h2>${L.about?`<h3 class="prop">${L.prop}</h3><dl><dt>Что сделать</dt><dd>${L.todo}</dd></dl><details class="more"><summary>Подробнее</summary><dl><dt>${DT[0]}</dt><dd>${L.about}</dd><dt>${DT[1]}</dt><dd>${L.bad}</dd></dl></details>${L.rec&&!L.write?`<div class="reccard">${recHTML(L.rec)}</div>`:''}`:`<p>${L.say}</p>`}${L.write?'<p class="mut">Нажми «Пуск» и посмотри, как идёт робот.</p>':L.start?'<p class="mut">Сначала нажми «Пуск» и посмотри, что получится.</p>':''}<div class="pair"><button data-cheat>Шпаргалка</button><button class="go" id="go">Готовить!</button></div></div></div>`);app.append(o);o.querySelector('#go').onclick=()=>{o.remove();beep(600)}};
 q('#task').onclick=()=>{if(!busy)brief()};
-if(q('#recbtn'))q('#recbtn').onclick=()=>modal(`<h2>📜 Рецепт</h2><div class="reccard">${recHTML(L.rec)}</div><button class="go" data-close>Закрыть</button>`);
+if(q('#recbtn'))q('#recbtn').onclick=()=>modal(`<h2>Рецепт</h2><div class="reccard">${recHTML(L.rec)}</div><button class="go" data-close>Закрыть</button>`);
 if(L.write){q('#pal').innerHTML=recHTML(L.rec,true);const T=L.rec.kind==='words'?1:0;
-q('#pal').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;document.querySelector('.pickpop')?.remove();
+const openPick=b=>{document.querySelector('.pickpop')?.remove();
 const pop=el(`<div class="pickpop" role="listbox">${['F','L','R','A'].map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][T]}</span></button>`).join('')}</div>`);document.body.append(pop);
 const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
 const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
-pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][T]}</span>`;b.classList.remove('wrong');b.classList.add('set');beep(520);close()}});
-q('#chk').onclick=()=>{if(busy)return;const bad=[];app.querySelectorAll('#pal .pick').forEach(s=>{const i=+s.dataset.i,ok=s.dataset.v===L.rec.steps[i];s.classList.toggle('wrong',!ok);if(!ok)bad.push(i)});
+pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][T]}</span>`;b.classList.remove('wrong');b.classList.add('set');beep(520);close();const nx=app.querySelector('#pal .pick:not(.set)');if(nx){nx.scrollIntoView({block:'nearest'});setTimeout(()=>openPick(nx),80)}}};
+q('#pal').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)openPick(b)});
+q('#chk').onclick=()=>{if(busy)return;if([...app.querySelectorAll('#pal .pick')].some(s=>!s.dataset.v))return msg('Сначала заполни все места в записи, потом проверяй.');const bad=[];app.querySelectorAll('#pal .pick').forEach(s=>{const i=+s.dataset.i,ok=s.dataset.v===L.rec.steps[i];s.classList.toggle('wrong',!ok);if(!ok)bad.push(i)});
 if(bad.length){fails++;return msg(`Неверных мест: ${bad.length}. Запусти программу, нажми «Шаг» и сверь.`)}win()}}
 if(q('#sides')){const b=q('#sides'),show=()=>{b.setAttribute('aria-pressed',sides);q('.play').classList.toggle('nosides',!sides)};show();b.onclick=()=>{sides=!sides;try{localStorage.setItem('sides',sides?'on':'off')}catch(e){}show();msg(sides?'Компас включён: «Л» и «П» — лево и право робота.':'Компас выключен. Ориентируйся сам!')}}
 reset();draw();msg(L.about?`${L.prop}: ${L.todo}`:'Тащите блоки в программу или нажимайте на них.');brief()}
@@ -194,12 +195,8 @@ return {p,lv,qz,verdict}});
 app.innerHTML=`<div class="wrap">${header()}<h1 id="total">${all?`Смена закрыта: ${total} из ${LV.length*3} ⭐`:`Пройдено уровней: ${solved()} из ${LV.length}`}</h1>
 <p><button class="go" id="quiz">${asked?'Ответить на вопросы заново':`Проверь себя: ${LS.quiz.length} вопросов`}</button> <button data-go="${sid}">К уровням</button></p>
 <div class="card"><h2>Мой результат</h2><table><thead><tr><th>Тема</th><th>Уровень</th><th>Вопрос</th><th>Итог</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.verdict==='повторить'?'again':''}"><td>${r.p}</td><td>${r.lv}</td><td>${r.qz}</td><td><b>${r.verdict}</b></td></tr>`).join('')}</tbody></table>
-<p><label>Имя и класс: <input id="who" autocomplete="off" value="${save.name.replace(/[&<>"]/g,'')}"></label> <button id="copy">Скопировать для учителя</button></p><p class="mut" id="copied">Имя никуда не отправляется: оно остаётся в этом браузере.</p></div></div>`;
-wireTools();q('#quiz').onclick=()=>{save.quiz={};keep();quiz(0)};
-q('#who').oninput=e=>{save.name=e.target.value;keep()};
-q('#copy').onclick=async()=>{const t=[`Кафе «Буквально», ${LS.short}`,save.name||'(без имени)',`Уровней: ${solved()} из ${LV.length}, звёзд: ${total}`,...rows.map(r=>`${r.p}: уровень — ${r.lv}; вопрос — ${r.qz}; итог — ${r.verdict}`)].join('\n');
-try{await navigator.clipboard.writeText(t);q('#copied').textContent='Скопировано. Вставьте в сообщение учителю.'}
-catch(e){let a=q('#report');if(!a){a=el('<textarea id="report" rows="9" readonly></textarea>');q('#copied').after(a)}a.value=t;a.focus();a.select();q('#copied').textContent='Текст выделен ниже: скопируйте его и отправьте учителю.'}}}
+</div></div>`;
+wireTools();q('#quiz').onclick=()=>{save.quiz={};keep();quiz(0)};}
 function quiz(i){if(i>=LS.quiz.length)return finish();const x=LS.quiz[i],order=x.a.map((_,j)=>j).sort(()=>Math.random()-.5);
 app.innerHTML=`<div class="wrap intro">${header()}<p class="mut">Вопрос ${i+1} из ${LS.quiz.length}</p><h2>${x.q}</h2><div class="answers">${order.map(j=>`<button data-j="${j}">${x.a[j]}</button>`).join('')}</div><p class="card" id="why" hidden></p><button class="go" id="nextq" hidden>Дальше →</button></div>`;
 wireTools();app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;save.quiz[i]=j===0;keep();app.querySelectorAll('[data-j]').forEach(o=>{o.disabled=true;if(o.dataset.j==='0')o.classList.add('right')});if(j)b.classList.add('wrong');beep(j?150:880,.2);
@@ -215,19 +212,16 @@ if(q('#again'))q('#again').onclick=()=>ask('Стереть звёзды и от�
 // свои окна вместо системных: те могут не открыться внутри чужой страницы
 function modal(html){const o=el(`<div class="modal over"><div class="card">${html}</div></div>`);app.append(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))o.remove()});return o}
 const ask=(text,yes,then)=>modal(`<p>${text}</p><div class="pair"><button data-close>Отмена</button><button class="go" data-close id="yes">${yes}</button></div>`).querySelector('#yes').addEventListener('click',then);
-const cheat=()=>modal(`<div class="sheet"><h2>📖 Шпаргалка</h2>${CHEAT.replace(/^<h1>.*<\/h1>/,'')}</div><button class="go" data-close>Закрыть</button>`).classList.add('wide-modal');
+const cheat=()=>modal(`<div class="sheet"><h2>Шпаргалка</h2>${CHEAT.replace(/^<h1>.*<\/h1>/,'')}</div><button class="go" data-close>Закрыть</button>`).classList.add('wide-modal');
 function hub(){app.innerHTML=`<div class="wrap"><header><b>Информатика · алгоритмы</b><button id="theme"></button></header>
 <h1>Кафе «Буквально»</h1><img class="hero" src="img/cafe.webp" alt=""><p class="card">Наш робот-повар делает только то, что ему сказали, и ровно так, как сказали. Чтобы кафе работало, нужно научиться писать алгоритмы.</p>
-<div class="map hub"><button class="card" data-go="1"><b>🔥 Смена 1</b><br>Первые алгоритмы: шесть уровней</button>
-<button class="card" data-go="2"><b>🍲 Смена 2</b><br>Свойства алгоритма</button>
-<button class="card" data-go="3"><b>📝 Смена 3</b><br>Виды записи алгоритма</button>
-<button class="card" data-cheat><b>📖 Шпаргалка</b><br>Алгоритм, исполнитель, свойства</button>
-<button class="card" data-go="uchitelu"><b>🧑‍🏫 Учителю</b><br>Паспорт ресурса, ход урока, QR-код</button></div></div>`;window.wireTheme()}
-function teacher(){app.innerHTML=`<div class="wrap"><header><button data-go="">← Кафе</button><button id="theme"></button></header>${TEACH}</div>`;window.wireTheme();
-app.querySelectorAll('.links').forEach(e=>{const id=e.dataset.d.slice(-1);for(let i=1;i<=6;i++){const b=document.createElement('button');b.dataset.go=id+'-'+i;b.textContent=i;e.append(b,' ')}})}
+<div class="map hub"><button class="card" data-go="1"><b>Смена 1</b><br>Первые алгоритмы: шесть уровней</button>
+<button class="card" data-go="2"><b>Смена 2</b><br>Свойства алгоритма</button>
+<button class="card" data-go="3"><b>Смена 3</b><br>Виды записи алгоритма</button>
+<button class="card" data-cheat><b>Шпаргалка</b><br>Алгоритм, исполнитель, свойства</button></div></div>`;window.wireTheme()}
 // адрес после # : пусто — кафе, 1 — смена, 1-3 — уровень
 function route(){const h=location.hash.slice(1),m=h.match(/^([123])(?:-([1-6]))?$/);scrollTo(0,0);
-if(m){openShift(m[1]);if(m[2]){n=m[2]-1;level()}else intro()}else if(h==='uchitelu')teacher();else{hub();if(h==='shpargalka')cheat()}}
+if(m){openShift(m[1]);if(m[2]){n=m[2]-1;level()}else intro()}else{hub();if(h==='shpargalka')cheat()}}
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 app.addEventListener('click',e=>{if(e.target.closest('[data-cheat]'))return cheat();const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 addEventListener('hashchange',route);
