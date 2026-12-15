@@ -7,9 +7,9 @@ whole:['🍲','приготовь всё'],abit:['🤏','пройди немно
 const isLoop=c=>c[0]==='P',HZ=24;
 // виды записи алгоритма: словами, блок-схема, на алгоритмическом языке
 const REC={F:['вперёд','Сделай шаг вперёд.'],L:['налево','Повернись налево.'],R:['направо','Повернись направо.'],A:['зажечь','Зажги плиту.'],J:['прыжок','Прыгни на ступень.'],T:['взять','Возьми продукт.']};
-function recHTML(r,edit){const t=r.kind==='words'?1:0,cell=(i,c)=>edit&&r.blanks.includes(i)?`<select data-i="${i}" aria-label="Шаг ${i+1}"><option value="">выбери</option>${['F','L','R','A'].map(k=>`<option value="${k}">${REC[k][t]}</option>`).join('')}</select>`:REC[c][t];
+function recHTML(r,edit){const t=r.kind==='words'?1:0,cell=(i,c)=>edit&&r.blanks.includes(i)?`<button type="button" class="pick" data-i="${i}" data-v="" aria-label="Шаг ${i+1}: выбрать команду">выбери ▾</button>`:REC[c][t];
 if(r.kind==='words')return `<ol class="rec words">${r.steps.map((c,i)=>`<li>${cell(i,c)}</li>`).join('')}</ol>`;
-if(r.kind==='flow')return `<div class="rec flow"><span class="fl oval">Начало</span>${r.steps.map((c,i)=>`<span class="ar">→</span><span class="fl box">${cell(i,c)}</span>`).join('')}<span class="ar">→</span><span class="fl oval">Конец</span></div>`;
+if(r.kind==='flow')return `<div class="rec flow"><span class="fl oval">Начало</span>${r.steps.map((c,i)=>`<span class="ar">↓</span><span class="fl box">${cell(i,c)}</span>`).join('')}<span class="ar">↓</span><span class="fl oval">Конец</span></div>`;
 return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${r.steps.map((c,i)=>`<div class="in">${cell(i,c)}</div>`).join('')}<div>кон</div></div>`}
 ['F','L','R','A','J','T','stir'].forEach(c=>CMD[c][0]=pic('ic-'+c,'turn'));
 const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',J:'Прыг!',T:'Беру!',A:'Огонь!',abit:'Немного — это сколько?',wj:'Где-то — это где?'};
@@ -171,8 +171,13 @@ next=it();if(!next){stepping=false;draw();lock(false);q('#step').disabled=false;
 const DT=L.dt||['Это значит','Что не так','Что сделать'],brief=()=>{const o=el(`<div class="modal"><div class="card brief"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><h2>${g[0]} ${n>3?'заказывают':'заказывает'} ${g[1]}</h2>${L.about?`<h3 class="prop">${L.prop}</h3><dl><dt>${DT[0]}</dt><dd>${L.about}</dd><dt>${DT[1]}</dt><dd>${L.bad}</dd><dt>Что сделать</dt><dd>${L.todo}</dd></dl>${L.rec&&!L.write?`<div class="reccard">${recHTML(L.rec)}</div>`:''}`:`<p>${L.say}</p>`}${L.write?'<p class="mut">Нажми «Пуск» и посмотри, как идёт робот.</p>':L.start?'<p class="mut">Сначала нажми «Пуск» и посмотри, что получится.</p>':''}<div class="pair"><button data-cheat>📖 Шпаргалка</button><button class="go" id="go">Готовить!</button></div></div></div>`);app.append(o);o.querySelector('#go').onclick=()=>{o.remove();beep(600)}};
 q('#task').onclick=()=>{if(!busy)brief()};
 if(q('#recbtn'))q('#recbtn').onclick=()=>modal(`<h2>📜 Рецепт</h2><div class="reccard">${recHTML(L.rec)}</div><button class="go" data-close>Закрыть</button>`);
-if(L.write){q('#pal').innerHTML=recHTML(L.rec,true);q('#pal').addEventListener('change',e=>e.target.classList.remove('wrong'));
-q('#chk').onclick=()=>{if(busy)return;const bad=[];app.querySelectorAll('#pal select').forEach(s=>{const i=+s.dataset.i,ok=s.value===L.rec.steps[i];s.classList.toggle('wrong',!ok);if(!ok)bad.push(i)});
+if(L.write){q('#pal').innerHTML=recHTML(L.rec,true);const T=L.rec.kind==='words'?1:0;
+q('#pal').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;document.querySelector('.pickpop')?.remove();
+const pop=el(`<div class="pickpop" role="listbox">${['F','L','R','A'].map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][T]}</span></button>`).join('')}</div>`);document.body.append(pop);
+const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
+const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
+pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][T]}</span>`;b.classList.remove('wrong');b.classList.add('set');beep(520);close()}});
+q('#chk').onclick=()=>{if(busy)return;const bad=[];app.querySelectorAll('#pal .pick').forEach(s=>{const i=+s.dataset.i,ok=s.dataset.v===L.rec.steps[i];s.classList.toggle('wrong',!ok);if(!ok)bad.push(i)});
 if(bad.length){fails++;return msg(`Неверных мест: ${bad.length}. Запусти программу, нажми «Шаг» и сверь.`)}win()}}
 if(q('#sides')){const b=q('#sides'),show=()=>{b.setAttribute('aria-pressed',sides);q('.play').classList.toggle('nosides',!sides)};show();b.onclick=()=>{sides=!sides;try{localStorage.setItem('sides',sides?'on':'off')}catch(e){}show();msg(sides?'Компас включён: «Л» и «П» — лево и право робота.':'Компас выключен. Ориентируйся сам!')}}
 reset();draw();msg(L.about?`${L.prop}: ${L.todo}`:'Тащите блоки в программу или нажимайте на них.');brief()}

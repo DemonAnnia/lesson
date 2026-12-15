@@ -105,3 +105,18 @@ textarea{width:100%;font:inherit;border-radius:10px;border:2px solid var(--line)
 
 .panel.wr #prog{display:none}.panel.wr .pal.recpal{flex:1;max-height:none;min-height:0}
 .pal.recpal .rec.flow .fl{font-size:12px;padding:3px 6px}.pal.recpal .rec select{font-size:12px;padding:2px 4px}
+
+.rec .pick{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:3px 9px;border-radius:10px;border:2px dashed var(--acc);background:var(--card);color:var(--mut);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.rec .pick.set{border-style:solid;color:var(--ink)}
+.rec .pick.wrong{border:2px solid #e5484d;background:color-mix(in srgb,#e5484d 14%,var(--card))}
+.rec .pick .tok{width:20px;height:20px}
+.pickpop{position:fixed;z-index:60;display:grid;gap:4px;padding:6px;border:2px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 8px 24px #0006}
+.pickpop button{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 12px;border-radius:10px;border:2px solid transparent;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left;white-space:nowrap}
+.pickpop button:hover,.pickpop button:focus-visible{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.pickpop .tok{width:24px;height:24px}
+
+/* блок-схема: столбиком, сверху вниз */
+.rec.flow{display:block;text-align:center}
+.rec.flow .fl,.rec.flow .ar{display:block}.rec.flow .fl{width:fit-content;margin:0 auto;break-inside:avoid}.rec.flow .ar{line-height:1.1;margin:1px 0;break-inside:avoid}
+.pal.recpal .rec.flow{columns:2;column-gap:10px}
+@media (max-height:500px){.reccard .rec.flow{columns:2;column-gap:12px}}
