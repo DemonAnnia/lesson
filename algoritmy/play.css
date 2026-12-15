@@ -120,3 +120,10 @@ textarea{width:100%;font:inherit;border-radius:10px;border:2px solid var(--line)
 .rec.flow .fl,.rec.flow .ar{display:block}.rec.flow .fl{width:fit-content;margin:0 auto;break-inside:avoid}.rec.flow .ar{line-height:1.1;margin:1px 0;break-inside:avoid}
 .pal.recpal .rec.flow{columns:2;column-gap:10px}
 @media (max-height:500px){.reccard .rec.flow{columns:2;column-gap:12px}}
+
+/* окно не обрезается сверху, если не помещается: центрирование через margin:auto */
+.modal{display:flex}.modal .card{margin:auto}
+.brief.hasrec{max-width:560px}.brief.hasrec .party img{height:clamp(48px,11vmin,80px)}.brief.hasrec h2{font-size:20px}
+.rec.flow.many{columns:2;column-gap:14px}
+.reccard .rec.flow.many{max-width:340px;margin:0 auto}
+@media (max-height:500px){.reccard{max-height:none}.reccard .rec.flow.many{columns:3;max-width:none}.brief.hasrec .party{display:none}.reccard .rec.flow .fl{font-size:12px;padding:2px 8px}.reccard .rec.flow .ar{font-size:11px;line-height:1}}
