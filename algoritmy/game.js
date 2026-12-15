@@ -161,7 +161,7 @@ lock(true);q('#step').disabled=true;[523,659,784,1047].forEach((f,i)=>setTimeout
 const o=el(`<div class="modal"><div class="card"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><div class="stars">${'⭐'.repeat(s)}</div><h2>${L.prop||'Заказ готов!'}</h2><p>${L.def||`Уровень «${L.title}» пройден.`}</p><p class="mut">${short?'🏅 Самый короткий рецепт!':`🏅 Медаль ждёт: можно уложиться в ${L.hint.length} команд.`}</p><div class="pair"><button id="replay">Ещё раз</button><button class="go" id="next">${n+1<LV.length?'Следующий гость →':'Итоги смены'}</button></div></div></div>`);
 o.querySelector('#replay').onclick=()=>level();
 for(let i=0;i<28;i++){const c=el('<i class="conf"></i>');c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 85% 60%);animation-delay:${Math.random()*.8}s`;o.append(c)}
-app.append(o);o.querySelector('#next').onclick=()=>{n++;n<LV.length?level():finish()}}
+app.append(o);o.querySelector('#next').onclick=()=>{n++;n<LV.length?level():(save.quiz={},keep(),quiz(0))}}
 q('#run').onclick=async()=>{if(busy||!prog.length)return;stepping=false;reset();const b=broken();if(b)return msg(b);lock(true);await wait(250);
 const alive=()=>views[0].svg.isConnected,go=walker();
 for(let p=go();p;p=go()){if(!alive())return;if(p.err)return fail(p.err);const e=await one(p);if(!alive())return;if(e)return fail(e)}draw();result()};
@@ -186,16 +186,8 @@ const header=()=>`<header><button data-go="">← Кафе</button><div><button d
 const stars=i=>save.done[i]?'⭐'.repeat(save.done[i].stars)+(save.done[i].short?' 🏅':''):'<span class="mut">не пройден</span>';
 const solved=()=>LV.filter((_,i)=>save.done[i]).length;
 function finish(){const total=LV.reduce((a,_,i)=>a+(save.done[i]?.stars||0),0),all=solved()===LV.length,asked=LS.quiz.every((_,i)=>i in save.quiz);
-// итог по каждой теме: уровень + проверочный вопрос
-const names=[...new Set([...LV.map(L=>L.prop||L.title),...LS.quiz.map(x=>x.p)])];
-const rows=names.map(p=>{const i=LV.findIndex(L=>(L.prop||L.title)===p),d=save.done[i],qs=LS.quiz.map((x,j)=>x.p===p?j:-1).filter(j=>j>=0),ok=qs.filter(j=>save.quiz[j]).length,answered=qs.filter(j=>j in save.quiz).length;
-const lv=i<0?'—':!d?'не пройден':d.first===0?'с первой попытки':`ошибок: ${d.first}`,qz=!qs.length?'—':!answered?'нет ответа':ok===qs.length?'верно':'ошибка';
-const verdict=(i>=0&&!d)||(qs.length&&!answered)?'ещё не проверено':(qs.length&&ok<qs.length)||(d&&d.first>=3)?'повторить':'получается';
-return {p,lv,qz,verdict}});
 app.innerHTML=`<div class="wrap">${header()}<h1 id="total">${all?`Смена закрыта: ${total} из ${LV.length*3} ⭐`:`Пройдено уровней: ${solved()} из ${LV.length}`}</h1>
-<p><button class="go" id="quiz">${asked?'Ответить на вопросы заново':`Проверь себя: ${LS.quiz.length} вопросов`}</button> <button data-go="${sid}">К уровням</button></p>
-<div class="card"><h2>Мой результат</h2><table><thead><tr><th>Тема</th><th>Уровень</th><th>Вопрос</th><th>Итог</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.verdict==='повторить'?'again':''}"><td>${r.p}</td><td>${r.lv}</td><td>${r.qz}</td><td><b>${r.verdict}</b></td></tr>`).join('')}</tbody></table>
-</div></div>`;
+<p><button class="go" id="quiz">${asked?'Ответить на вопросы заново':`Проверь себя: ${LS.quiz.length} вопросов`}</button> <button data-go="${sid}">К уровням</button></p></div>`;
 wireTools();q('#quiz').onclick=()=>{save.quiz={};keep();quiz(0)};}
 function quiz(i){if(i>=LS.quiz.length)return finish();const x=LS.quiz[i],order=x.a.map((_,j)=>j).sort(()=>Math.random()-.5);
 app.innerHTML=`<div class="wrap intro">${header()}<p class="mut">Вопрос ${i+1} из ${LS.quiz.length}</p><h2>${x.q}</h2><div class="answers">${order.map(j=>`<button data-j="${j}">${x.a[j]}</button>`).join('')}</div><p class="card" id="why" hidden></p><button class="go" id="nextq" hidden>Дальше →</button></div>`;
