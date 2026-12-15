@@ -2,9 +2,9 @@ const app=document.getElementById('app'),q=s=>app.querySelector(s),wait=ms=>new 
 const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
 const IMG='img/',pic=(n,c,alt='')=>`<img class="${c}" src="${IMG}${n}.webp" alt="${alt}" draggable="false">`;
 const CMD={F:['','вперёд'],L:['','налево'],R:['','направо'],A:['','зажечь'],J:['⤴️','прыжок'],T:['✋','взять'],
-'{':['🔁','повторять:'],E2:['×2','конец ×2'],E3:['×3','конец ×3'],E4:['×4','конец ×4'],EU:['🔥?','до плиты'],EX:['♾️','пока не надоест'],
+P2:['🔁×2','повторить ×2'],P3:['🔁×3','повторить ×3'],P4:['🔁×4','повторить ×4'],PU:['🔁🔥?','повторять до плиты'],PX:['♾️','повторять без конца'],
 whole:['🍲','приготовь всё'],abit:['🤏','пройди немного'],wj:['🐇','где-то прыгни']};
-const isLoop=c=>c==='{'||c[0]==='E',HZ=24;
+const isLoop=c=>c[0]==='P',HZ=24;
 ['F','L','R','A'].forEach(c=>CMD[c][0]=pic('ic-'+c,'turn'));
 const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',J:'Прыг!',T:'Беру!',A:'Огонь!',abit:'Немного — это сколько?',wj:'Где-то — это где?'};
 const GUEST=[['Мишка','яичницу'],['Лиса','блинчики'],['Зайчик','морковный суп'],['Лягушонок','похлёбку'],['Панды-близнецы','пельмени'],['Львёнок и вся компания','праздничный торт']];
@@ -79,27 +79,29 @@ L.kitchens.forEach(k=>{const svg=board(k,n);q('.boards').append(svg);svg.style.f
 const msg=t=>{const m=q('#msg');m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')};
 const reset=()=>{step=0;next=null;views.forEach(v=>{[v.x,v.y,v.d]=v.k.s;v.lit=new Set();v.got=new Set();v.out=false;place(v)})};
 let drag=null;
-function draw(now){const box=q('#prog');box.replaceChildren(...prog.map((c,i)=>{const b=el(`<button class="tile b-${c}${isLoop(c)?' loop':bad(c)?' bad':''}${i===now?' now':''}" title="${C(c)[1]}" aria-label="${i+1}: ${C(c)[1]}"><i>${i+1}</i>${isLoop(c)||bad(c)?`<span>${C(c)[1]}</span>`:icon(c)}</button>`);b.onpointerdown=e=>grab(e,c,i);b.onclick=e=>{if(!e.detail)tap(c,i)};return b}));
+const num=i=>prog.slice(0,i+1).filter(t=>t!=='Z').length;
+function draw(now){const box=q('#prog');let inb=false;const body=prog.map(c=>{if(isLoop(c)){inb=true;return false}if(c==='Z'){inb=false;return false}return inb});box.replaceChildren(...prog.map((c,i)=>{if(c==='Z')return el(`<span class="tile cap${i===now?' now':''}" aria-hidden="true">↩</span>`);const b=el(`<button class="tile b-${c}${isLoop(c)?' loop':bad(c)?' bad':''}${body[i]?' in':''}${i===now?' now':''}" title="${C(c)[1]}" aria-label="${num(i)}: ${C(c)[1]}"><i>${num(i)}</i>${isLoop(c)?`<span>${C(c)[1]}${prog[i+1]==='Z'?'<br><small>тяни команды сюда</small>':''}</span>`:bad(c)?`<span>${C(c)[1]}</span>`:icon(c)}</button>`);b.onpointerdown=e=>grab(e,c,i);b.onclick=e=>{if(!e.detail)tap(c,i)};return b}));
 for(let i=prog.length;i<L.max;i++)box.append(el('<span class="empty"></span>'));box.children[now??Math.max(prog.length-1,0)]?.scrollIntoView({block:'nearest'})}
 const edited=()=>{reset();draw()};
 function tap(c,from){if(busy)return;if(from!==null)return msg(`«${C(c)[1]}». Перетащите блок на новое место или в мусорку, чтобы убрать.`);
-if(prog.length>=L.max)return msg('Программа заполнена: сначала уберите лишний блок.');prog.push(c);beep(520);edited()}
+if(prog.length+(isLoop(c)?1:0)>=L.max)return msg('Программа заполнена: сначала уберите лишний блок.');prog.push(c);if(isLoop(c))prog.push('Z');beep(520);edited()}
 function grab(e,c,from){if(busy||drag||e.button>0)return;const src=e.currentTarget,id=e.pointerId,x0=e.clientX,y0=e.clientY;let ghost,slot,at=null;
-const bin=q('#clear');const move=ev=>{if(ev.pointerId!==id)return;if(!ghost){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;if(from===null&&prog.length>=L.max){msg('Программа заполнена: сначала уберите лишний блок.');return end()}
+const bin=q('#clear');const move=ev=>{if(ev.pointerId!==id)return;if(!ghost){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;if(from===null&&prog.length+(isLoop(c)?1:0)>=L.max){msg('Программа заполнена: сначала уберите лишний блок.');return end()}
 ghost=el(`<div class="ghost b-${c}">${C(c)[0]}<small>${C(c)[1]}</small></div>`);slot=el('<span class="slot"></span>');document.body.append(ghost);if(from!==null){src.hidden=true;bin.classList.add('drop')}beep(440,.04)}
 ev.preventDefault();ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
 const box=q('#prog'),r=box.getBoundingClientRect(),x=ev.clientX,y=ev.clientY;slot.remove();box.querySelectorAll('.empty').forEach(n=>n.hidden=false);
 at=null;const z=bin.getBoundingClientRect(),over=x>z.left-12&&x<z.right+12&&y>z.top-20&&y<z.bottom+12;bin.classList.toggle('hot',over&&from!==null);if(!over&&x>r.left-16&&x<r.right+16&&y>r.top-24&&y<r.bottom+16){const tiles=[...box.querySelectorAll('.tile:not([hidden])')];
-at=tiles.findIndex(t=>{const b=t.getBoundingClientRect();return y<b.top||(y<=b.bottom+3&&x<b.left+b.width/2)});if(at<0)at=tiles.length;
+const hd=tiles.findIndex(t=>{if(!t.classList.contains('loop'))return false;const b=t.getBoundingClientRect();return y>=b.top&&y<=b.bottom&&x>=b.left&&x<=b.right});
+at=hd>=0?hd+1:tiles.findIndex(t=>{const b=t.getBoundingClientRect();return y<b.top||(y<=b.bottom+3&&x<b.left+b.width/2)});if(at<0)at=tiles.length;
 box.insertBefore(slot,tiles[at]||box.querySelector('.empty'));const spare=box.querySelectorAll('.empty');if(from===null&&spare.length)spare[spare.length-1].hidden=true}
 ghost.classList.toggle('out',at===null&&from!==null)};
 const up=ev=>{if(ev.pointerId!==id)return;end();if(!ghost){if(ev.type==='pointerup'){const tg=document.elementFromPoint(ev.clientX,ev.clientY);if(tg&&src.contains(tg))tap(c,from)}return}ghost.remove();
-if(!busy&&ev.type==='pointerup'){if(from!==null)prog.splice(from,1);if(at!==null){prog.splice(at,0,c);beep(520)}else if(from!==null){beep(300);if(prog.length===0)msg('Программа пуста. Соберём заново!')}
+if(!busy&&ev.type==='pointerup'){if(from!==null&&isLoop(c)){if(at===null){prog.splice(from,prog.indexOf('Z',from)-from+1);beep(300);return edited()}return draw()}if(from!==null)prog.splice(from,1);if(at!==null){prog.splice(at,0,...(isLoop(c)&&from===null?[c,'Z']:[c]));beep(520)}else if(from!==null){beep(300);if(prog.length===0)msg('Программа пуста. Соберём заново!')}
 if(at===null&&from===null)return draw();return edited()}draw()};
 function end(){drag=null;bin.classList.remove('drop','hot');removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)}
 drag=true;addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 L.cmds.forEach(c=>{const b=el(`<button class="b-${c}" data-c="${c}"><span>${C(c)[0]}</span><small>${C(c)[1]}</small></button>`);b.onpointerdown=e=>grab(e,c,null);b.onclick=e=>{if(!e.detail)tap(c,null)};q('#pal').append(b)});
-q('#del').onclick=()=>{if(busy||!prog.length)return;prog.pop();beep(300);edited()};
+q('#del').onclick=()=>{if(busy||!prog.length)return;if(prog.at(-1)==='Z'){const j=prog.length-2;prog.splice(j,isLoop(prog[j])?2:1)}else prog.pop();beep(300);edited()};
 q('#clear').onclick=()=>{if(!busy){prog=[];edited();msg('Чистый лист. Начнём заново!')}};
 const free=(v,x,y)=>x>=0&&y>=0&&x<v.k.w&&y<v.k.h&&![...v.k.tables,...v.k.stoves,...(v.k.guests||[])].some(t=>t+''===x+','+y)&&!(v.k.items||[]).some(t=>t.at+''===x+','+y&&!v.got.has(x+','+y));
 const ahead=v=>{const x=v.x+DIR[v.d][0],y=v.y+DIR[v.d][1];return {x,y,key:x+','+y,dz:high(v.k,x,y)-high(v.k,v.x,v.y)}};
@@ -114,17 +116,21 @@ if(c==='A'){if(atGoal(v)){if(v.got.size<(v.k.items||[]).length)return 'Снач�
 if(c==='J'){if(!free(v,f.x,f.y))return bump;if(!f.dz)return 'Тут ровно: прыгать некуда.';v.x=f.x;v.y=f.y;const b=v.bot.querySelector('.body');b.classList.remove('hop');void b.getBoundingClientRect();b.classList.add('hop')}
 if(c==='F'||c==='abit'){let s=c==='F'?1:1+Math.floor(Math.random()*3);while(s--){const f=ahead(v);if(!free(v,f.x,f.y))return bump;if(f.dz)return 'Тут ступенька: шагом не пройти, нужен «прыжок».';v.x=f.x;v.y=f.y}}
 return ''}
-// программа с повторами: отдаёт по одной команде; «повторять» и «конец» выполняет сама
-function walker(){let i=0,loop=null;return ()=>{while(i<prog.length){const c=prog[i];
-if(c==='{'){loop={from:i+1,k:0};views.forEach(v=>v.out=false);i++;continue}
-if(c[0]==='E'){loop.k++;if(c==='EU')views.forEach(v=>v.out=v.out||atGoal(v));
-const more=c==='EX'?loop.k<5:c==='EU'?views.some(v=>!v.out)&&loop.k<8:loop.k<+c[1];
+// программа с повторами: отдаёт по одной команде; блок «повторить» выполняет сама
+function walker(){let i=0,loop=null;const endOf=s=>{const e=prog.indexOf('Z',s);return e<0?prog.length:e};
+return ()=>{for(;;){
+if(loop&&i>=loop.end){loop.k++;const c=loop.c;if(c==='PU')views.forEach(v=>v.out=v.out||atGoal(v));
+const more=c==='PX'?loop.k<5:c==='PU'?views.some(v=>!v.out)&&loop.k<8:loop.k<loop.n;
 if(more){i=loop.from;continue}
-if(c==='EX')return {err:'Такая программа сама не закончится!'};
-if(c==='EU'&&views.some(v=>!v.out))return {err:'Я так и не дошёл до плиты. Проверь, что повторяется.'};
-views.forEach(v=>v.out=false);loop=null;i++;continue}
-return {i:i++,wander:loop&&prog.slice(loop.from).find(t=>t[0]==='E')==='EX'}}return null}}
-function broken(){let open=-1;for(let i=0;i<prog.length;i++){const c=prog[i];if(c==='{'){if(open>=0)return 'Повтор внутри повтора я пока не умею.';open=i}else if(c[0]==='E'){if(open<0)return 'У «конец» нет начала: поставь перед ним «повторять».';if(i===open+1)return 'Внутри повтора пусто.';open=-1}}return open>=0?'У повтора нет конца: добавь блок «конец».':''}
+if(c==='PX')return {err:'Такая программа сама не закончится!'};
+if(c==='PU'&&views.some(v=>!v.out))return {err:'Я так и не дошёл до плиты. Проверь, что повторяется.'};
+views.forEach(v=>v.out=false);loop=null;continue}
+if(i>=prog.length)return null;
+const c=prog[i];
+if(c==='Z'){i++;continue}
+if(isLoop(c)){loop={c,from:i+1,k:0,n:+c[1],end:endOf(i)};views.forEach(v=>v.out=false);i++;continue}
+return {i:i++,wander:!!loop&&loop.c==='PX'}}}}
+function broken(){for(let i=0;i<prog.length;i++){if(!isLoop(prog[i]))continue;if(prog[i+1]==='Z'||prog[i+1]===undefined)return 'Внутри повтора пусто: перетащи в него команды.'}return ''}
 const lock=b=>{busy=b;['#run','#del','#clear'].forEach(s=>q(s).disabled=b);if(!stepping)q('#step').disabled=b};
 // запуск нетронутой сломанной программы — это наблюдение, а не ошибка
 const untouched=()=>L.start&&prog.join()===L.start.join();

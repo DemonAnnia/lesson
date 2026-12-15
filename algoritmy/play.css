@@ -73,6 +73,9 @@ textarea{width:100%;font:inherit;border-radius:10px;border:2px solid var(--line)
 .map button.lvl{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0;text-align:center}.lvl b{line-height:1.2}
 .map.hub{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* повторы, помост */
+#prog .tile.in{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:10px}
+#prog .tile.cap{display:flex;align-items:center;justify-content:center;border:2px solid var(--acc);border-radius:10px;color:var(--acc);font-weight:800;cursor:default;background:var(--card)}
+#prog .tile.loop small{font-weight:500;font-size:10px;color:var(--mut)}
 #prog .tile.loop{grid-column:span 2;border:2px solid var(--acc);background:var(--card);font-size:12px;font-weight:700;line-height:1.1;padding:10px 2px 1px}
 .pal.many{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}.pal.many button{min-height:44px;padding:2px}.pal.many small{font-size:10px}.pal.many .turn{width:1.4em;height:1.4em}
 .body.hop{animation:hop .4s ease-out}@keyframes hop{50%{transform:translateY(-30px)}}
