@@ -140,7 +140,7 @@ function broken(){for(let i=0;i<prog.length;i++){if(!isLoop(prog[i]))continue;if
 const lock=b=>{busy=b;['#run','#del','#clear'].forEach(s=>q(s).disabled=b);if(!stepping)q('#step').disabled=b};
 // запуск нетронутой сломанной программы — это наблюдение, а не ошибка
 const untouched=()=>L.start&&prog.join()===L.start.join();
-const fail=t=>{if(!untouched())fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(untouched()?`${t} Это нарушает свойство «${L.prop}»: ${L.todo}`:fails<2?t:`${t} Подсказка, начни так: ${[...LV[n].hint].slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7))).map(c=>C(c)[1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
+const fail=t=>{if(!untouched())fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(untouched()?`${t} ${L.fix||`Это нарушает свойство «${L.prop}»:`} ${L.todo}`:fails<2?t:`${t} Подсказка, начни так: ${[...LV[n].hint].slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7))).map(c=>C(c)[1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
 async function one(p){const c=prog[p.i];draw(p.i);
 if(c==='stir')return 'Мешаю суп, мешаю… Когда остановиться, не сказано. Такая программа сама не закончится!';
 if(c==='whole')return '«Приготовь всё»? Это не один шаг! Разбей на команды, которые я делаю по одной.';
@@ -210,9 +210,10 @@ function hub(){app.innerHTML=`<div class="wrap"><header><b>Информатик�
 <div class="map hub"><button class="card" data-go="1"><b>Смена 1</b><br>Первые алгоритмы: шесть уровней</button>
 <button class="card" data-go="2"><b>Смена 2</b><br>Свойства алгоритма</button>
 <button class="card" data-go="3"><b>Смена 3</b><br>Виды записи алгоритма</button>
+<button class="card" data-go="4"><b>Смена 4</b><br>Линейные алгоритмы</button>
 <button class="card" data-cheat><b>Шпаргалка</b><br>Алгоритм, исполнитель, свойства</button></div></div>`;window.wireTheme()}
 // адрес после # : пусто — кафе, 1 — смена, 1-3 — уровень
-function route(){const h=location.hash.slice(1),m=h.match(/^([123])(?:-([1-6]))?$/);scrollTo(0,0);
+function route(){const h=location.hash.slice(1),m=h.match(/^([1234])(?:-([1-6]))?$/);scrollTo(0,0);
 if(m){openShift(m[1]);if(m[2]){n=m[2]-1;level()}else intro()}else{hub();if(h==='shpargalka')cheat()}}
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 app.addEventListener('click',e=>{if(e.target.closest('[data-cheat]'))return cheat();const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
