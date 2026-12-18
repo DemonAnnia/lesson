@@ -152,3 +152,8 @@ details.more{margin:6px 0;text-align:left}details.more summary{cursor:pointer;co
 @media (max-height:500px){.rec .fl.dec{padding:16px 40px}}
 .pal.recpal .rec.flow .fl.dec,.pal.recpal .rec.flow.br .fl.dec{padding:22px 48px;font-size:13px;line-height:1.15}
 @media (max-height:500px){.pal.recpal .rec.flow .fl.dec,.pal.recpal .rec.flow.br .fl.dec{padding:16px 40px;font-size:12px}}
+
+/* крупный интерфейс на больших экранах: --ui задаёт theme.js */
+.play .top,.play .panel,.wrap,.modal>.card{zoom:var(--ui,1)}
+.pickpop{transform:scale(var(--ui,1));transform-origin:0 0}
+.play .bubble{zoom:var(--ui,1)}

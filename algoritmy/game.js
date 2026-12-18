@@ -1,5 +1,6 @@
 const app=document.getElementById('app'),q=s=>app.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+const UI=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui'))||1;
 const IMG='img/',pic=(n,c,alt='')=>`<img class="${c}" src="${IMG}${n}.webp" alt="${alt}" draggable="false">`;
 const CMD={F:['','вперёд'],L:['','налево'],R:['','направо'],A:['','зажечь'],J:['⤴️','прыжок'],T:['✋','взять'],
 P2:['🔁×2','повторить ×2'],P3:['🔁×3','повторить ×3'],P4:['🔁×4','повторить ×4'],PU:['🔁🔥?','повторять до плиты'],PX:['♾️','повторять без конца'],
@@ -180,7 +181,7 @@ if(q('#recbtn'))q('#recbtn').onclick=()=>modal(`<h2>Рецепт</h2><div class=
 if(L.write){q('#pal').innerHTML=recHTML(L.rec,true);const T=L.rec.kind==='words'?1:0;
 const openPick=b=>{document.querySelector('.pickpop')?.remove();
 const pop=el(`<div class="pickpop" role="listbox">${['F','L','R','A'].map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][T]}</span></button>`).join('')}</div>`);document.body.append(pop);
-const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
+const r=b.getBoundingClientRect(),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
 const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
 pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][T]}</span>`;b.classList.remove('wrong');b.classList.add('set');beep(520);close();const nx=app.querySelector('#pal .pick:not(.set)');if(nx){nx.scrollIntoView({block:'nearest'});setTimeout(()=>openPick(nx),80)}}};
 q('#pal').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)openPick(b)});
@@ -189,7 +190,7 @@ if(bad.length){fails++;return msg(`Неверных мест: ${bad.length}. З�
 if(L.br){const B=L.br,T=B.kind==='words'?1:0,pal=q('#pal');pal.innerHTML=brHTML(B);q('#step').hidden=true;
 const openPick=b=>{document.querySelector('.pickpop')?.remove();
 const pop=el(`<div class="pickpop" role="listbox">${L.cmds.map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][0]}</span></button>`).join('')}</div>`);document.body.append(pop);
-const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
+const r=b.getBoundingClientRect(),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
 const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
 pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][0]}</span>`;b.classList.add('set');beep(520);close()}};
 pal.addEventListener('click',e=>{const b=e.target.closest('.pick');if(b&&!busy)openPick(b)});
