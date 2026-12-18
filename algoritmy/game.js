@@ -36,20 +36,20 @@ const iso=(x,y)=>[(x-y)*50,(x+y)*26];
 const P=a=>'M'+a.map(p=>p.join(' ')).join('L')+'Z';
 function board(k,i){const L=iso(-.5,k.h-.5),T=iso(-.5,-.5),R=iso(k.w-.5,-.5),B=iso(k.w-.5,k.h-.5),H=104;
 const x0=L[0]-10,x1=R[0]+10,y0=T[1]-H-24,y1=B[1]+20,win='win';
-let s=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="img" aria-label="Кухня">`+`<defs><filter id="dk"><feColorMatrix type="matrix" values=".5 0 0 0 0  0 .44 0 0 0  0 0 .4 0 0  0 0 0 1 0"/></filter><filter id="wsh0" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="6" dy="8" stdDeviation="3.4" flood-color="#3a1d05" flood-opacity=".5"/></filter><filter id="wsh1" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="-6" dy="8" stdDeviation="3.4" flood-color="#3a1d05" flood-opacity=".5"/></filter></defs>`;
+let s=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="img" aria-label="Кухня">`+`<defs><filter id="wsh0" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="4" dy="5" stdDeviation="3" flood-color="#3a1d05" flood-opacity=".3"/></filter><filter id="wsh1" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="-4" dy="5" stdDeviation="3" flood-color="#3a1d05" flood-opacity=".3"/></filter></defs>`;
 // плоская картинка, «положенная» на стену или пол: u и v — стороны параллелограмма
 const tex=(n,o,u,v,crop=1)=>`<svg x="0" y="0" width="1.004" height="1.004" viewBox="${(1-crop)/2} 0 ${crop} 1" preserveAspectRatio="none" overflow="hidden"><image href="${IMG}${n}.webp" width="1" height="1" preserveAspectRatio="none"/></svg>`;
 // стена из секций по две клетки; окна и полки — объёмные спрайты поверх гладкой стены.
 // Они нарисованы для правой стены; для левой зеркалятся, skewY доводит наклон до изометрии.
 const DECOR={'win':[205,300],'shelf':[300,193]};
-const wall=(a,tiles,up,names)=>{let out='',t=0,j=0;while(t<tiles){const len=Math.min(2,tiles-t),ux=50*len,uy=(up?-26:26)*len,x=a[0]+50*t,y=a[1]+(up?-26:26)*t;
+const wall=(a,tiles,up,names)=>{let out='',dec='',t=0,j=0;while(t<tiles){const len=Math.min(2,tiles-t),ux=50*len,uy=(up?-26:26)*len,x=a[0]+50*t,y=a[1]+(up?-26:26)*t;
 out+=`<g transform="matrix(${ux} ${uy} 0 ${H} ${x} ${y-H})">${tex('wall-plain','0 0','1 0','0 1',len===2?1:.56)}</g>`;
 const d=names[j++%names.length];
 if(d&&!(len===1&&d==='shelf')){const [iw,ih]=DECOR[d],w=Math.min(d==='shelf'?78:52,42*len),h=w*ih/iw;
-const ext=(src,cls)=>{const n=d==='win'?5:4,st=d==='win'?[1.15,-.5]:[.95,-.42];let r='';for(let m=n;m>=1;m--)r+=`<image${cls?` class="${cls}"`:''} filter="url(#dk)" href="${src}" x="${-w/2+st[0]*m}" y="${-h/2+st[1]*m}" width="${w}" height="${h}"/>`;return r};
-out+=`<g filter="url(#wsh${up?1:0})" transform="translate(${x+ux/2} ${y+uy/2-H*(d==='shelf'?.55:.5)}) scale(${up?-1:1} 1) skewY(9)">${d==='win'?['day','night'].map(m=>`${ext(IMG+'win-'+m+'.webp','w'+m[0])}<image class="w${m[0]}" href="${IMG}win-${m}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`).join(''):`<image href="${IMG}${d}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`}</g>`}
-t+=len}return out};
-s+=`<g class="room">${wall(L,k.h,true,[win,null])}<path d="${P([L,T,[T[0],T[1]-H],[L[0],L[1]-H]])}" fill="#3a1d05" opacity=".13"/>${wall(T,k.w,false,['shelf',win])}<path class="haze" d="${P([L,T,R,[R[0],R[1]-H],[T[0],T[1]-H],[L[0],L[1]-H]])}"/></g>`;
+dec+=`<g filter="url(#wsh${up?1:0})" transform="translate(${x+ux/2} ${y+uy/2-H*(d==='shelf'?.55:.5)}) scale(${up?-1:1} 1) skewY(9)">${d==='win'?['day','night'].map(m=>`<image class="w${m[0]}" href="${IMG}win-${m}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`).join(''):`<image href="${IMG}${d}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/>`}</g>`}
+t+=len}return [out,dec]};
+const wl=wall(L,k.h,true,[win,null]),wt=wall(T,k.w,false,['shelf',win]);
+s+=`<g class="room">${wl[0]}<path d="${P([L,T,[T[0],T[1]-H],[L[0],L[1]-H]])}" fill="#3a1d05" opacity=".13"/>${wt[0]}<path class="haze" d="${P([L,T,R,[R[0],R[1]-H],[T[0],T[1]-H],[L[0],L[1]-H]])}"/>${wl[1]}${wt[1]}</g>`;
 s+=`<path d="M${L[0]} ${L[1]-H}L${T[0]} ${T[1]-H}L${R[0]} ${R[1]-H}" fill="none" stroke="var(--beam)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
 const sum=k.w+k.h-1,cells=[];for(let d=0;d<sum;d++)for(let x=0;x<k.w;x++){const y=d-x;if(y>=0&&y<k.h)cells.push([x,y])}
 const has=(a,x,y)=>(a||[]).some(q=>q+''===x+','+y),hz=(x,y)=>has(k.up,x,y)?HZ:0;
