@@ -11,6 +11,12 @@ function recHTML(r,edit){const t=r.kind==='words'?1:0,cell=(i,c)=>edit&&r.blanks
 if(r.kind==='words')return `<ol class="rec words">${r.steps.map((c,i)=>`<li>${cell(i,c)}</li>`).join('')}</ol>`;
 if(r.kind==='flow')return `<div class="rec flow${r.steps.length>5?' many':''}"><span class="fl oval">Начало</span>${r.steps.map((c,i)=>`<span class="ar">↓</span><span class="fl box">${cell(i,c)}</span>`).join('')}<span class="ar">↓</span><span class="fl oval">Конец</span></div>`;
 return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${r.steps.map((c,i)=>`<div class="in">${cell(i,c)}</div>`).join('')}<div>кон</div></div>`}
+// ветвление: заготовка записи, команды для веток «то» и «иначе» выбирает игрок
+function brHTML(b){const t=b.kind==='words'?1:0,txt=c=>REC[c][t],sl=(side,n)=>Array.from({length:n},(_,i)=>`<button type="button" class="pick" data-s="${side}" data-i="${i}" aria-label="Ветка «${side==='then'?'то':'иначе'}», команда ${i+1}: выбрать">выбери ▾</button>`),
+th=sl('then',b.then),el=sl('else',b.else),cd=b.cond==='table'?'впереди стол':'';
+if(b.kind==='words')return `<ol class="rec words">${b.pre.map(c=>`<li>${txt(c)}</li>`).join('')}<li>Если ${cd}, то ${th.join(', ')}, иначе ${el.join(', ')}.</li>${b.post.map(c=>`<li>${txt(c)}</li>`).join('')}</ol>`;
+if(b.kind==='flow')return `<div class="rec flow br"><div><span class="fl oval">Начало</span> <span class="ar">→</span> <span class="fl box">${b.pre.map(txt).join(', ')}</span> <span class="ar">→</span> <span class="fl dec">${cd}?</span></div><div class="two"><div><b class="yn">Да</b><span class="ar">↓</span>${th.join(' ')}</div><div><b class="yn">Нет</b><span class="ar">↓</span>${el.join(' ')}</div></div><div><span class="ar">↓</span><br><span class="fl box">${b.post.map(txt).join(', ')}</span> <span class="ar">→</span> <span class="fl oval">Конец</span></div></div>`;
+return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${b.pre.map(c=>`<div class="in">${txt(c)}</div>`).join('')}<div class="in">если ${cd}</div><div class="in2">то ${th.join(', ')}</div><div class="in2">иначе ${el.join(', ')}</div><div class="in">все</div>${b.post.map(c=>`<div class="in">${txt(c)}</div>`).join('')}<div>кон</div></div>`}
 ['F','L','R','A','J','T','stir'].forEach(c=>CMD[c][0]=pic('ic-'+c,'turn'));
 const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',J:'Прыг!',T:'Беру!',A:'Огонь!',abit:'Немного — это сколько?',wj:'Где-то — это где?'};
 const GUEST=[['Мишка','яичницу'],['Лиса','блинчики'],['Зайчик','морковный суп'],['Лягушонок','похлёбку'],['Панды-близнецы','пельмени'],['Львёнок и вся компания','праздничный торт']];
@@ -79,7 +85,7 @@ let it=null,next=null;
 const bad=c=>['whole','abit','wj','stir'].includes(c)||(L.unknown||[]).includes(c);let prog=[...(L.start||[])],busy=false,fails=0,views=[],step=0,stepping=false;
 app.innerHTML=`<div class="play ${LS.look||''}${sides?'':' nosides'}"><div class="top"><button data-go="${sid}" aria-label="К списку уровней">←</button><button class="order" id="task">${pic('guest'+n,'face')}<span><b>${g[0]}: ${g[1]}</b><small>Уровень ${n+1} из ${LV.length} · задание ⓘ</small></span></button><div class="dots">${LV.map((_,i)=>`<i class="${i===n?'cur':save.done[i]?'done':''}"></i>`).join('')}</div>${L.rec&&!L.write?'<button id="recbtn">Рецепт</button>':''}${L.kitchens[0]?'<button id="sides" aria-label="Компас: где у робота лево и право">🧭 Компас</button>':''}${tools()}</div>
 <div class="stage"><div class="boards"></div><div class="bubble" id="msg" aria-live="polite">Шеф, диктуйте рецепт!</div></div>
-<div class="panel${L.write?' wr':''}"><div class="pal${L.cmds.length>6?' many':''}${L.write?' recpal':''}" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">${pic('ic-run','tok')} Пуск</button><button id="step">${pic('ic-step','tok')} Шаг</button><button id="del" aria-label="Убрать последний блок"${L.write?' hidden':''}>${pic('ic-del','tok')}</button><button id="clear" aria-label="Мусорка: перетащите блок сюда или нажмите, чтобы очистить всё"${L.write?' hidden':''}>${pic('ic-bin','tok')}</button>${L.write?'<button class="go" id="chk">Проверить запись</button>':''}</div></div></div>`;
+<div class="panel${L.write||L.br?' wr':''}"><div class="pal${L.cmds.length>6?' many':''}${L.write||L.br?' recpal':''}" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">${pic('ic-run','tok')} Пуск</button><button id="step">${pic('ic-step','tok')} Шаг</button><button id="del" aria-label="Убрать последний блок"${L.write||L.br?' hidden':''}>${pic('ic-del','tok')}</button><button id="clear" aria-label="Мусорка: перетащите блок сюда или нажмите, чтобы очистить всё"${L.write||L.br?' hidden':''}>${pic('ic-bin','tok')}</button>${L.write?'<button class="go" id="chk">Проверить запись</button>':''}</div></div></div>`;
 wireTools();
 L.kitchens.forEach(k=>{const svg=board(k,n);q('.boards').append(svg);svg.style.flex=`${svg.viewBox.baseVal.width} 1 0`;views.push({k,svg,bot:svg.querySelector('.bot'),arrow:svg.querySelector('.arrow')})});
 const msg=t=>{const m=q('#msg');m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')};
@@ -89,9 +95,9 @@ const num=i=>prog.slice(0,i+1).filter(t=>t!=='Z').length;
 function draw(now){const box=q('#prog');let inb=false;const body=prog.map(c=>{if(isLoop(c)){inb=true;return false}if(c==='Z'){inb=false;return false}return inb});box.replaceChildren(...prog.map((c,i)=>{if(c==='Z')return el(`<span class="tile cap${i===now?' now':''}" aria-hidden="true">↩</span>`);const b=el(`<button class="tile b-${c}${isLoop(c)?' loop':bad(c)?' bad':''}${body[i]?' in':''}${i===now?' now':''}" title="${C(c)[1]}" aria-label="${num(i)}: ${C(c)[1]}"><i>${num(i)}</i>${isLoop(c)?`<span>${C(c)[1]}${prog[i+1]==='Z'?'<br><small>тяни команды сюда</small>':''}</span>`:bad(c)?`<span>${String(C(c)[0]).startsWith('<img')?C(c)[0]:''}${C(c)[1]}</span>`:icon(c)}</button>`);b.onpointerdown=e=>grab(e,c,i);b.onclick=e=>{if(!e.detail)tap(c,i)};return b}));
 for(let i=prog.length;i<L.max;i++)box.append(el('<span class="empty"></span>'));box.children[now??Math.max(prog.length-1,0)]?.scrollIntoView({block:'nearest'})}
 const edited=()=>{reset();draw()};
-function tap(c,from){if(busy||L.write)return;if(from!==null)return msg(`«${C(c)[1]}». Перетащите блок на новое место или в мусорку, чтобы убрать.`);
+function tap(c,from){if(busy||L.write||L.br)return;if(from!==null)return msg(`«${C(c)[1]}». Перетащите блок на новое место или в мусорку, чтобы убрать.`);
 if(prog.length+(isLoop(c)?1:0)>=L.max)return msg('Программа заполнена: сначала уберите лишний блок.');prog.push(c);if(isLoop(c))prog.push('Z');beep(520);edited()}
-function grab(e,c,from){if(busy||drag||L.write||e.button>0)return;const src=e.currentTarget,id=e.pointerId,x0=e.clientX,y0=e.clientY;let ghost,slot,at=null;
+function grab(e,c,from){if(busy||drag||L.write||L.br||e.button>0)return;const src=e.currentTarget,id=e.pointerId,x0=e.clientX,y0=e.clientY;let ghost,slot,at=null;
 const bin=q('#clear');const move=ev=>{if(ev.pointerId!==id)return;if(!ghost){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;if(from===null&&prog.length+(isLoop(c)?1:0)>=L.max){msg('Программа заполнена: сначала уберите лишний блок.');return end()}
 ghost=el(`<div class="ghost b-${c}">${C(c)[0]}<small>${C(c)[1]}</small></div>`);slot=el('<span class="slot"></span>');document.body.append(ghost);if(from!==null){src.hidden=true;bin.classList.add('drop')}beep(440,.04)}
 ev.preventDefault();ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
@@ -106,7 +112,7 @@ if(!busy&&ev.type==='pointerup'){if(from!==null&&isLoop(c)){if(at===null){prog.s
 if(at===null&&from===null)return draw();return edited()}draw()};
 function end(){drag=null;bin.classList.remove('drop','hot');removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)}
 drag=true;addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)}
-(L.write?[]:L.cmds).forEach(c=>{const b=el(`<button class="b-${c}" data-c="${c}"><span>${C(c)[0]}</span><small>${C(c)[1]}</small></button>`);b.onpointerdown=e=>grab(e,c,null);b.onclick=e=>{if(!e.detail)tap(c,null)};q('#pal').append(b)});
+(L.write||L.br?[]:L.cmds).forEach(c=>{const b=el(`<button class="b-${c}" data-c="${c}"><span>${C(c)[0]}</span><small>${C(c)[1]}</small></button>`);b.onpointerdown=e=>grab(e,c,null);b.onclick=e=>{if(!e.detail)tap(c,null)};q('#pal').append(b)});
 q('#del').onclick=()=>{if(busy||!prog.length)return;if(prog.at(-1)==='Z'){const j=prog.length-2;prog.splice(j,isLoop(prog[j])?2:1)}else prog.pop();beep(300);edited()};
 q('#clear').onclick=()=>{if(!busy){prog=[];edited();msg('Чистый лист. Начнём заново!')}};
 const free=(v,x,y)=>x>=0&&y>=0&&x<v.k.w&&y<v.k.h&&![...v.k.tables,...v.k.stoves,...(v.k.guests||[])].some(t=>t+''===x+','+y)&&!(v.k.items||[]).some(t=>t.at+''===x+','+y&&!v.got.has(x+','+y));
@@ -180,6 +186,28 @@ pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=
 q('#pal').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)openPick(b)});
 q('#chk').onclick=()=>{if(busy)return;if([...app.querySelectorAll('#pal .pick')].some(s=>!s.dataset.v))return msg('Сначала заполни все места в записи, потом проверяй.');const bad=[];app.querySelectorAll('#pal .pick').forEach(s=>{const i=+s.dataset.i,ok=s.dataset.v===L.rec.steps[i];s.classList.toggle('wrong',!ok);if(!ok)bad.push(i)});
 if(bad.length){fails++;return msg(`Неверных мест: ${bad.length}. Запусти программу, нажми «Шаг» и сверь.`)}win()}}
+if(L.br){const B=L.br,T=B.kind==='words'?1:0,pal=q('#pal');pal.innerHTML=brHTML(B);q('#step').hidden=true;
+const openPick=b=>{document.querySelector('.pickpop')?.remove();
+const pop=el(`<div class="pickpop" role="listbox">${L.cmds.map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][0]}</span></button>`).join('')}</div>`);document.body.append(pop);
+const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
+const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
+pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][0]}</span>`;b.classList.add('set');beep(520);close()}};
+pal.addEventListener('click',e=>{const b=e.target.closest('.pick');if(b&&!busy)openPick(b)});
+const get=s=>[...pal.querySelectorAll(`.pick[data-s="${s}"]`)].map(b=>b.dataset.v);
+const blocked=v=>{const f=ahead(v);return (v.k.tables||[]).some(t=>t+''===f.key)||f.x<0||f.y<0||f.x>=v.k.w||f.y>=v.k.h};
+const count=()=>views.reduce((a,v)=>a+v.lit.size,0);
+const alive=()=>views[0].svg.isConnected;
+const stepAll=async cs=>{const c0=cs.find(Boolean);if(c0)msg(SAY[c0]);const before=count();
+for(const [j,v] of views.entries()){if(!cs[j])continue;const e=exec(v,cs[j]);if(e)return views.length>1?`${e} (${j?'правая':'левая'} кухня)`:e}
+views.forEach(place);if(count()>before){beep(660,.12);setTimeout(()=>beep(990,.15),110)}else beep(400,.05);await wait(430);return ''};
+q('#run').onclick=async()=>{if(busy)return;if([...pal.querySelectorAll('.pick')].some(b=>!b.dataset.v))return msg('Сначала выбери команды для веток «то» и «иначе».');
+reset();lock(true);await wait(250);
+for(const c of B.pre){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
+const yes=views.map(blocked);msg(views.length>1?`Проверяю: впереди стол? Слева — ${yes[0]?'да':'нет'}, справа — ${yes[1]?'да':'нет'}.`:`Проверяю: впереди стол? ${yes[0]?'Да':'Нет'}.`);await wait(1100);if(!alive())return;
+const th=get('then'),el_=get('else'),n=Math.max(th.length,el_.length);
+for(let i=0;i<n;i++){const e=await stepAll(views.map((v,j)=>(yes[j]?th:el_)[i]));if(!alive())return;if(e)return fail(e)}
+for(const c of B.post){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
+draw();result()}}
 if(q('#sides')){const b=q('#sides'),show=()=>{b.setAttribute('aria-pressed',sides);q('.play').classList.toggle('nosides',!sides)};show();b.onclick=()=>{sides=!sides;try{localStorage.setItem('sides',sides?'on':'off')}catch(e){}show();msg(sides?'Компас включён: «Л» и «П» — лево и право робота.':'Компас выключен. Ориентируйся сам!')}}
 reset();draw();msg(L.about?`${L.prop}: ${L.todo}`:'Тащите блоки в программу или нажимайте на них.');brief()}
 const header=()=>`<header><button data-go="">← Кафе</button><div><button data-cheat aria-label="Шпаргалка">📖<span class="wide"> Шпаргалка</span></button>${tools()}</div></header>`;
@@ -210,7 +238,7 @@ function hub(){app.innerHTML=`<div class="wrap"><header><b>Информатик�
 <div class="map hub"><button class="card" data-go="1"><b>Смена 1</b><br>Первые алгоритмы: шесть уровней</button>
 <button class="card" data-go="2"><b>Смена 2</b><br>Свойства алгоритма</button>
 <button class="card" data-go="3"><b>Смена 3</b><br>Виды записи алгоритма</button>
-<button class="card" data-go="4"><b>Смена 4</b><br>Линейные алгоритмы</button>
+<button class="card" data-go="4"><b>Смена 4</b><br>Линейные алгоритмы и ветвление</button>
 <button class="card" data-cheat><b>Шпаргалка</b><br>Алгоритм, исполнитель, свойства</button></div></div>`;window.wireTheme()}
 // адрес после # : пусто — кафе, 1 — смена, 1-3 — уровень
 function route(){const h=location.hash.slice(1),m=h.match(/^([1234])(?:-([1-6]))?$/);scrollTo(0,0);
