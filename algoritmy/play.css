@@ -157,3 +157,30 @@ details.more{margin:6px 0;text-align:left}details.more summary{cursor:pointer;co
 .play .top,.play .panel,.wrap,.modal>.card{zoom:var(--ui,1)}
 .pickpop{transform:scale(var(--ui,1));transform-origin:0 0}
 .play .bubble{zoom:var(--ui,1)}
+
+/* аккуратная раскладка на нормальных экранах (не телефон в ландшафте) */
+@media (min-height:501px){
+.play.two{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.play.two .boards{flex-direction:column;gap:4px}
+.play.two .boards svg{width:100%;height:0}
+.panel.wr .pal.recpal{display:flex;flex-direction:column;padding:16px 24px}
+.panel.wr .pal.recpal>.rec{margin:auto 0;width:100%}
+.pal.recpal .rec{font-size:19px;line-height:1.75}
+.pal.recpal .rec.code{font-size:18px;line-height:1.85}
+.pal.recpal .rec.words{font-size:18px;line-height:1.7}.play.two .pal.recpal .rec.words{columns:1}
+.pal.recpal .rec .pick{font-size:16px;min-height:38px;padding:4px 12px}
+.pal.recpal .rec .pick .tok{width:24px;height:24px}
+.pal.recpal .rec.flow .fl{font-size:16px;padding:6px 14px}
+.pal.recpal .rec.flow .ar{font-size:16px}
+.pal.recpal .rec select{font-size:16px;padding:4px 8px}
+#prog{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));grid-auto-rows:58px;gap:8px;padding:6px}
+#prog .tile{font-size:28px}
+#prog .tile.bad,#prog .tile.loop{font-size:14px}
+}
+@media (min-height:501px){
+.pal.recpal .rec{font-size:23px}.pal.recpal .rec.code{font-size:22px;line-height:2}.pal.recpal .rec.words{font-size:22px;line-height:1.9}
+.pal.recpal .rec .pick{font-size:19px;min-height:44px;padding:5px 14px}.pal.recpal .rec .pick .tok{width:28px;height:28px}
+.pal.recpal .rec.flow .fl{font-size:19px;padding:8px 16px}.pal.recpal .rec.flow .ar{font-size:19px}.pal.recpal .rec.flow .fl.dec{font-size:17px}
+.pal.recpal .rec select{font-size:19px}
+}
+@media (min-height:501px){.pal.recpal .rec.flow .fl.dec,.pal.recpal .rec.flow.br .fl.dec{font-size:19px;padding:30px 64px}}
