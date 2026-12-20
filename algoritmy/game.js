@@ -15,9 +15,9 @@ return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div
 // ветвление: заготовка записи, команды для веток «то» и «иначе» выбирает игрок
 function brHTML(b){const t=b.kind==='words'?1:0,txt=c=>REC[c][t],sl=(side,n)=>Array.from({length:n},(_,i)=>`<button type="button" class="pick" data-s="${side}" data-i="${i}" aria-label="Ветка «${side==='then'?'то':'иначе'}», команда ${i+1}: выбрать">выбери ▾</button>`),
 th=sl('then',b.then),el=sl('else',b.else),cd=b.cond==='table'?'впереди стол':'';
-if(b.kind==='words')return `<ol class="rec words">${b.pre.map(c=>`<li>${txt(c)}</li>`).join('')}<li>Если ${cd}, то ${th.join(', ')}, иначе ${el.join(', ')}.</li>${b.post.map(c=>`<li>${txt(c)}</li>`).join('')}</ol>`;
-if(b.kind==='flow')return `<div class="rec flow br"><div><span class="fl oval">Начало</span> <span class="ar">→</span> <span class="fl box">${b.pre.map(txt).join(', ')}</span> <span class="ar">→</span> <span class="fl dec">${cd}?</span></div><div class="two"><div><b class="yn">Да</b><span class="ar">↓</span>${th.join(' ')}</div><div><b class="yn">Нет</b><span class="ar">↓</span>${el.join(' ')}</div></div><div><span class="ar">↓</span><br><span class="fl box">${b.post.map(txt).join(', ')}</span> <span class="ar">→</span> <span class="fl oval">Конец</span></div></div>`;
-return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${b.pre.map(c=>`<div class="in">${txt(c)}</div>`).join('')}<div class="in">если ${cd}</div><div class="in2">то ${th.join(', ')}</div><div class="in2">иначе ${el.join(', ')}</div><div class="in">все</div>${b.post.map(c=>`<div class="in">${txt(c)}</div>`).join('')}<div>кон</div></div>`}
+if(b.kind==='words')return `<ol class="rec words">${b.pre.map(c=>`<li>${txt(c)}</li>`).join('')}<li>Если ${cd}, то ${th.join(', ')}${b.else?`, иначе ${el.join(', ')}`:''}.</li>${b.post.map(c=>`<li>${txt(c)}</li>`).join('')}</ol>`;
+if(b.kind==='flow')return `<div class="rec flow br"><div><span class="fl oval">Начало</span> <span class="ar">→</span> <span class="fl box">${b.pre.map(txt).join(', ')}</span> <span class="ar">→</span> <span class="fl dec">${cd}?</span></div><div class="two"><div><b class="yn">Да</b><span class="ar">↓</span>${th.join(' ')}</div><div><b class="yn">Нет</b><span class="ar">↓</span>${b.else?el.join(' '):'<span class="mut">в обход</span>'}</div></div><div><span class="ar">↓</span><br><span class="fl box">${b.post.map(txt).join(', ')}</span> <span class="ar">→</span> <span class="fl oval">Конец</span></div></div>`;
+return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${b.pre.map(c=>`<div class="in">${txt(c)}</div>`).join('')}<div class="in">если ${cd}</div><div class="in2">то ${th.join(', ')}</div>${b.else?`<div class="in2">иначе ${el.join(', ')}</div>`:''}<div class="in">все</div>${b.post.map(c=>`<div class="in">${txt(c)}</div>`).join('')}<div>кон</div></div>`}
 ['F','L','R','A','J','T','stir'].forEach(c=>CMD[c][0]=pic('ic-'+c,'turn'));
 const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',J:'Прыг!',T:'Беру!',A:'Огонь!',abit:'Немного — это сколько?',wj:'Где-то — это где?'};
 const GUEST=[['Мишка','яичницу'],['Лиса','блинчики'],['Зайчик','морковный суп'],['Лягушонок','похлёбку'],['Панды-близнецы','пельмени'],['Львёнок и вся компания','праздничный торт']];
@@ -202,7 +202,7 @@ const alive=()=>views[0].svg.isConnected;
 const stepAll=async cs=>{const c0=cs.find(Boolean);if(c0)msg(SAY[c0]);const before=count();
 for(const [j,v] of views.entries()){if(!cs[j])continue;const e=exec(v,cs[j]);if(e)return views.length>1?`${e} (${j?'правая':'левая'} кухня)`:e}
 views.forEach(place);if(count()>before){beep(660,.12);setTimeout(()=>beep(990,.15),110)}else beep(400,.05);await wait(430);return ''};
-q('#run').onclick=async()=>{if(busy)return;if([...pal.querySelectorAll('.pick')].some(b=>!b.dataset.v))return msg('Сначала выбери команды для веток «то» и «иначе».');
+q('#run').onclick=async()=>{if(busy)return;if([...pal.querySelectorAll('.pick')].some(b=>!b.dataset.v))return msg(B.else?'Сначала выбери команды для веток «то» и «иначе».':'Сначала выбери команды для ветки «то».');
 reset();lock(true);await wait(250);
 for(const c of B.pre){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
 const yes=views.map(blocked);msg(views.length>1?`Проверяю: впереди стол? Слева — ${yes[0]?'да':'нет'}, справа — ${yes[1]?'да':'нет'}.`:`Проверяю: впереди стол? ${yes[0]?'Да':'Нет'}.`);await wait(1100);if(!alive())return;
@@ -241,9 +241,10 @@ function hub(){app.innerHTML=`<div class="wrap"><header><b>Информатик�
 <button class="card" data-go="2"><b>Смена 2</b><br>Свойства алгоритма</button>
 <button class="card" data-go="3"><b>Смена 3</b><br>Виды записи алгоритма</button>
 <button class="card" data-go="4"><b>Смена 4</b><br>Линейные алгоритмы и ветвление</button>
+<button class="card" data-go="5"><b>Смена 5</b><br>Неполное ветвление</button>
 <button class="card" data-cheat><b>Шпаргалка</b><br>Алгоритм, исполнитель, свойства</button></div></div>`;window.wireTheme()}
 // адрес после # : пусто — кафе, 1 — смена, 1-3 — уровень
-function route(){const h=location.hash.slice(1),m=h.match(/^([1234])(?:-([1-6]))?$/);scrollTo(0,0);
+function route(){const h=location.hash.slice(1),m=h.match(/^([12345])(?:-([1-6]))?$/);scrollTo(0,0);
 if(m){openShift(m[1]);if(m[2]){n=m[2]-1;level()}else intro()}else{hub();if(h==='shpargalka')cheat()}}
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 app.addEventListener('click',e=>{if(e.target.closest('[data-cheat]'))return cheat();const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});

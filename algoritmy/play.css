@@ -184,3 +184,5 @@ details.more{margin:6px 0;text-align:left}details.more summary{cursor:pointer;co
 .pal.recpal .rec select{font-size:19px}
 }
 @media (min-height:501px){.pal.recpal .rec.flow .fl.dec,.pal.recpal .rec.flow.br .fl.dec{font-size:19px;padding:30px 64px}}
+
+@media (min-height:501px){.rec.flow.br .two .mut{font-size:19px;line-height:1.2}}
