@@ -233,3 +233,7 @@ html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
 .fc .yn.l{left:calc(25% + 8px)}.fc .yn.r{left:calc(75% + 8px)}
 .fc .sd .pick{margin:0!important}
 .rec.flow.br.fc{max-width:780px!important}
+.fc .dw .fl.dec svg{overflow:visible}
+.fc .mg .st{display:none}
+.fc .mg::before{top:0}
+.fc .mg .vl{top:0;height:calc(var(--h) + 6px)}
