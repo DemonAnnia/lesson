@@ -186,3 +186,13 @@ details.more{margin:6px 0;text-align:left}details.more summary{cursor:pointer;co
 @media (min-height:501px){.pal.recpal .rec.flow .fl.dec,.pal.recpal .rec.flow.br .fl.dec{font-size:19px;padding:30px 64px}}
 
 @media (min-height:501px){.rec.flow.br .two .mut{font-size:19px;line-height:1.2}}
+
+/* плотный код и страница без прокрутки */
+html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
+@media (min-height:501px){
+.pal.recpal .rec.code{line-height:1.45;font-size:clamp(18px,2.6vh,24px)}
+.pal.recpal .rec.code>*{margin-top:0;margin-bottom:0}
+.pal.recpal .rec.words{line-height:1.6}
+.panel.wr .pal.recpal{overflow:auto}
+}
+@media (min-height:501px){.pal.recpal .rec.code .pick{margin:5px 0}.pal.recpal .rec.code{line-height:1.6}}
