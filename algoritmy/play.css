@@ -237,3 +237,8 @@ html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
 .fc .mg .st{display:none}
 .fc .mg::before{top:0}
 .fc .mg .vl{top:0;height:calc(var(--h) + 6px)}
+.fc .st{margin-left:-1px}
+.fc .mg::before{margin:0}
+.fc .dw .fl.dec polygon{stroke-linejoin:miter;stroke-miterlimit:10}
+.fc .dw .fl.dec{padding-top:clamp(14px,2.6vh,24px)!important;padding-bottom:clamp(14px,2.6vh,24px)!important}
+.fc .vl.a::after{left:-6px;bottom:0}
