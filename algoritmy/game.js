@@ -1,6 +1,9 @@
 const app=document.getElementById('app'),q=s=>app.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
 const UI=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui'))||1;
+// в старых Chromium (панели в классах) координаты внутри увеличенного блока приходят без учёта zoom: проверяем и поправляем
+let zoomOld=null;const rc=e=>{if(zoomOld===null){const d=el('<div style="zoom:2;position:fixed;left:0;top:0;width:10px;height:1px;visibility:hidden"></div>');document.body.append(d);zoomOld=d.getBoundingClientRect().width<15;d.remove()}
+const r=e.getBoundingClientRect(),k=zoomOld?UI():1;return {left:r.left*k,right:r.right*k,top:r.top*k,bottom:r.bottom*k,width:r.width*k,height:r.height*k}};
 const IMG='img/',pic=(n,c,alt='')=>`<img class="${c}" src="${IMG}${n}.webp" alt="${alt}" draggable="false">`;
 const CMD={F:['','вперёд'],L:['','налево'],R:['','направо'],A:['','зажечь'],J:['⤴️','прыжок'],T:['✋','взять'],
 P2:['🔁×2','повторить ×2'],P3:['🔁×3','повторить ×3'],P4:['🔁×4','повторить ×4'],PU:['🔁🔥?','повторять до плиты'],PX:['♾️','повторять без конца'],
@@ -16,7 +19,9 @@ return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div
 function brHTML(b){const t=b.kind==='words'?1:0,txt=c=>REC[c][t],sl=(side,n)=>Array.from({length:n},(_,i)=>`<button type="button" class="pick" data-s="${side}" data-i="${i}" aria-label="Ветка «${side==='then'?'то':'иначе'}», команда ${i+1}: выбрать">выбери ▾</button>`),
 th=sl('then',b.then),el=sl('else',b.else),cd=b.cond==='table'?'впереди стол':'';
 if(b.kind==='words')return `<ol class="rec words">${b.pre.map(c=>`<li>${txt(c)}</li>`).join('')}<li>Если ${cd}, то ${th.join(', ')}${b.else?`, иначе ${el.join(', ')}`:''}.</li>${b.post.map(c=>`<li>${txt(c)}</li>`).join('')}</ol>`;
-if(b.kind==='flow')return `<div class="rec flow br fc"><span class="fl oval">Начало</span><i class="vl a"></i><span class="fl box">${b.pre.map(txt).join(', ')}</span><i class="vl a"></i><div class="dw"><i class="st l"></i><i class="st r"></i><span class="fl dec"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,50 50,100 0,50" vector-effect="non-scaling-stroke"/></svg><span>${cd}?</span></span><b class="yn l">Да</b><b class="yn r">Нет</b></div><div class="sp"><div class="sd"><i class="vl a"></i>${th.join(' ')}<i class="vl g"></i></div><div class="sd">${b.else?'<i class="vl a"></i>'+el.join(' ')+'<i class="vl g"></i>':'<i class="vl g"></i>'}</div></div><div class="mg"><i class="st l"></i><i class="st r"></i><i class="vl a"></i></div><span class="fl box">${b.post.map(txt).join(', ')}</span><i class="vl a"></i><span class="fl oval">Конец</span></div>`;
+if(b.kind==='flow'){const v='<i class="vl a"></i>',end='<i class="vl g"></i>',boxes=a=>a.map(c=>`<span class="fl box">${txt(c)}</span>`).join(v),
+side=(y,p)=>`<div class="sd">${p.length?v+p.join(v)+end:end}<b class="yn">${y}</b></div>`;
+return `<div class="rec flow br fc"><span class="fl oval">Начало</span>${v}${boxes(b.pre)}${v}<span class="fl dec"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,50 50,100 0,50" vector-effect="non-scaling-stroke"/></svg><span>${cd}?</span></span><div class="sp">${side('Да',th)}${side('Нет',el)}</div><i class="mg"></i>${v}${boxes(b.post)}${v}<span class="fl oval">Конец</span></div>`}
 return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${b.pre.map(c=>`<div class="in">${txt(c)}</div>`).join('')}<div class="in">если ${cd}</div><div class="in2">то ${th.join(', ')}</div>${b.else?`<div class="in2">иначе ${el.join(', ')}</div>`:''}<div class="in">все</div>${b.post.map(c=>`<div class="in">${txt(c)}</div>`).join('')}<div>кон</div></div>`}
 ['F','L','R','A','J','T','stir'].forEach(c=>CMD[c][0]=pic('ic-'+c,'turn'));
 const SAY={F:'Шагаю!',L:'Налево!',R:'Направо!',J:'Прыг!',T:'Беру!',A:'Огонь!',abit:'Немного — это сколько?',wj:'Где-то — это где?'};
@@ -85,7 +90,7 @@ function level(){const L=LV[n],g=GUEST[n];
 const C=c=>c==='A'&&L.act?[pic('dish'+n,'turn'),L.act]:CMD[c],icon=c=>String(C(c)[0]).startsWith('<img')?C(c)[0]:`<span>${C(c)[0]}</span>`;
 let it=null,next=null;
 const bad=c=>['whole','abit','wj','stir'].includes(c)||(L.unknown||[]).includes(c);let prog=[...(L.start||[])],busy=false,fails=0,views=[],step=0,stepping=false;
-app.innerHTML=`<div class="play ${LS.look||''}${sides?'':' nosides'}${L.kitchens.length>1?' two':''}"><div class="top"><button data-go="${sid}" aria-label="К списку уровней">←</button><button class="order" id="task">${pic('guest'+n,'face')}<span><b>${g[0]}: ${g[1]}</b><small>Уровень ${n+1} из ${LV.length} · задание ⓘ</small></span></button><div class="dots">${LV.map((_,i)=>`<i class="${i===n?'cur':save.done[i]?'done':''}"></i>`).join('')}</div>${L.rec&&!L.write?'<button id="recbtn">Рецепт</button>':''}${L.kitchens[0]?'<button id="sides" aria-label="Компас: где у робота лево и право">🧭 Компас</button>':''}${tools()}</div>
+app.innerHTML=`<div class="play ${LS.look||''}${sides?'':' nosides'}${L.kitchens.length>1?' two':''}"><div class="top"><button data-go="${sid}" aria-label="К списку уровней">←</button><button class="order" id="task">${pic('guest'+n,'face')}<span><b>${g[0]}: ${g[1]}</b><small>Уровень ${n+1} из ${LV.length} <span class="zd">· задание</span> ⓘ</small></span></button><div class="dots">${LV.map((_,i)=>`<i class="${i===n?'cur':save.done[i]?'done':''}"></i>`).join('')}</div>${L.rec&&!L.write?'<button id="recbtn">Рецепт</button>':''}${L.kitchens[0]?'<button id="sides" aria-label="Компас: где у робота лево и право">🧭 Компас</button>':''}${tools()}</div>
 <div class="stage"><div class="boards"></div><div class="bubble" id="msg" aria-live="polite">Шеф, диктуйте рецепт!</div></div>
 <div class="panel${L.write||L.br?' wr':''}"><div class="pal${L.cmds.length>6?' many':''}${L.write||L.br?' recpal':''}" id="pal"></div><div id="prog"></div><div class="ctrl"><button class="go" id="run">${pic('ic-run','tok')} Пуск</button><button id="step">${pic('ic-step','tok')} Шаг</button><button id="del" aria-label="Убрать последний блок"${L.write||L.br?' hidden':''}>${pic('ic-del','tok')}</button><button id="clear" aria-label="Мусорка: перетащите блок сюда или нажмите, чтобы очистить всё"${L.write||L.br?' hidden':''}>${pic('ic-bin','tok')}</button>${L.write?'<button class="go" id="chk">Проверить запись</button>':''}</div></div></div>`;
 wireTools();
@@ -103,10 +108,10 @@ function grab(e,c,from){if(busy||drag||L.write||L.br||e.button>0)return;const sr
 const bin=q('#clear');const move=ev=>{if(ev.pointerId!==id)return;if(!ghost){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;if(from===null&&prog.length+(isLoop(c)?1:0)>=L.max){msg('Программа заполнена: сначала уберите лишний блок.');return end()}
 ghost=el(`<div class="ghost b-${c}">${C(c)[0]}<small>${C(c)[1]}</small></div>`);slot=el('<span class="slot"></span>');document.body.append(ghost);if(from!==null){src.hidden=true;bin.classList.add('drop')}beep(440,.04)}
 ev.preventDefault();ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
-const box=q('#prog'),r=box.getBoundingClientRect(),x=ev.clientX,y=ev.clientY;slot.remove();box.querySelectorAll('.empty').forEach(n=>n.hidden=false);
-at=null;const z=bin.getBoundingClientRect(),over=x>z.left-12&&x<z.right+12&&y>z.top-20&&y<z.bottom+12;bin.classList.toggle('hot',over&&from!==null);if(!over&&x>r.left-16&&x<r.right+16&&y>r.top-24&&y<r.bottom+16){const tiles=[...box.querySelectorAll('.tile:not([hidden])')];
-const hd=tiles.findIndex(t=>{if(!t.classList.contains('loop'))return false;const b=t.getBoundingClientRect();return y>=b.top&&y<=b.bottom&&x>=b.left&&x<=b.right});
-at=hd>=0?hd+1:tiles.findIndex(t=>{const b=t.getBoundingClientRect();return y<b.top||(y<=b.bottom+3&&x<b.left+b.width/2)});if(at<0)at=tiles.length;
+const box=q('#prog'),r=rc(box),x=ev.clientX,y=ev.clientY;slot.remove();box.querySelectorAll('.empty').forEach(n=>n.hidden=false);
+at=null;const z=rc(bin),over=x>z.left-12&&x<z.right+12&&y>z.top-20&&y<z.bottom+12;bin.classList.toggle('hot',over&&from!==null);if(!over&&x>r.left-16&&x<r.right+16&&y>r.top-24&&y<r.bottom+16){const tiles=[...box.querySelectorAll('.tile:not([hidden])')];
+const hd=tiles.findIndex(t=>{if(!t.classList.contains('loop'))return false;const b=rc(t);return y>=b.top&&y<=b.bottom&&x>=b.left&&x<=b.right});
+at=hd>=0?hd+1:tiles.findIndex(t=>{const b=rc(t);return y<b.top||(y<=b.bottom+3&&x<b.left+b.width/2)});if(at<0)at=tiles.length;
 box.insertBefore(slot,tiles[at]||box.querySelector('.empty'));const spare=box.querySelectorAll('.empty');if(from===null&&spare.length)spare[spare.length-1].hidden=true}
 ghost.classList.toggle('out',at===null&&from!==null)};
 const up=ev=>{if(ev.pointerId!==id)return;end();if(!ghost){if(ev.type==='pointerup'){const tg=document.elementFromPoint(ev.clientX,ev.clientY);if(tg&&src.contains(tg))tap(c,from)}return}ghost.remove();
@@ -148,7 +153,7 @@ function broken(){for(let i=0;i<prog.length;i++){if(!isLoop(prog[i]))continue;if
 const lock=b=>{busy=b;['#run','#del','#clear'].forEach(s=>q(s).disabled=b);if(!stepping)q('#step').disabled=b};
 // запуск нетронутой сломанной программы — это наблюдение, а не ошибка
 const untouched=()=>L.start&&prog.join()===L.start.join();
-const fail=t=>{if(!untouched())fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(untouched()?`${t} ${L.fix||`Это нарушает свойство «${L.prop}»:`} ${L.todo}`:fails<2?t:`${t} Подсказка, начни так: ${[...LV[n].hint].slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7))).map(c=>C(c)[1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
+const fail=t=>{if(!untouched())fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(untouched()?`${t} ${L.fix||`Это нарушает свойство «${L.prop}»:`} ${L.todo}`:fails<2?t:L.br?`${t} Подсказка: в ветке «то» ${fails<4&&L.br.then>1?'первая команда —':'нужно:'} ${L.hint.slice(0,fails<4?1:L.br.then).map(c=>C(c)[1]).join(', ')}.`:`${t} Подсказка, начни так: ${[...LV[n].hint].slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7))).map(c=>C(c)[1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
 async function one(p){const c=prog[p.i];draw(p.i);
 if(c==='stir')return 'Мешаю суп, мешаю… Когда остановиться, не сказано. Такая программа сама не закончится!';
 if(c==='whole')return '«Приготовь всё»? Это не один шаг! Разбей на команды, которые я делаю по одной.';
@@ -166,7 +171,7 @@ if(!done)return fail(L.act?'Заказ ещё не у гостя. Что доп�
 function win(){const s=fails===0?3:fails<3?2:1,short=prog.length<=L.hint.length,was=save.done[n];
 save.done[n]={stars:Math.max(s,was?.stars||0),first:was?was.first:fails,short:short||!!was?.short};keep();
 lock(true);q('#step').disabled=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*120));
-const o=el(`<div class="modal"><div class="card"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><div class="stars">${'⭐'.repeat(s)}</div><h2>${L.prop||'Заказ готов!'}</h2><p>${L.def||`Уровень «${L.title}» пройден.`}</p><p class="mut">${short?'🏅 Самый короткий рецепт!':`🏅 Медаль ждёт: можно уложиться в ${L.hint.length} команд.`}</p><div class="pair"><button id="replay">Ещё раз</button><button class="go" id="next">${n+1<LV.length?'Следующий гость →':'Итоги смены'}</button></div></div></div>`);
+const o=el(`<div class="modal"><div class="card"><div class="party">${pic('guest'+n,'')}${pic('dish'+n,'')}</div><div class="stars">${'⭐'.repeat(s)}</div><h2>${L.prop||'Заказ готов!'}</h2><p>${L.def||`Уровень «${L.title}» пройден.`}</p>${L.br?'':`<p class="mut">${short?'🏅 Самый короткий рецепт!':`🏅 Медаль ждёт: можно уложиться в ${L.hint.length} команд.`}</p>`}<div class="pair"><button id="replay">Ещё раз</button><button class="go" id="next">${n+1<LV.length?'Следующий гость →':'Итоги смены'}</button></div></div></div>`);
 o.querySelector('#replay').onclick=()=>level();
 for(let i=0;i<28;i++){const c=el('<i class="conf"></i>');c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 85% 60%);animation-delay:${Math.random()*.8}s`;o.append(c)}
 app.append(o);o.querySelector('#next').onclick=()=>{n++;n<LV.length?level():(save.quiz={},keep(),quiz(0))}}
@@ -182,7 +187,7 @@ if(q('#recbtn'))q('#recbtn').onclick=()=>modal(`<h2>Рецепт</h2><div class=
 if(L.write){q('#pal').innerHTML=recHTML(L.rec,true);const T=L.rec.kind==='words'?1:0;
 const openPick=b=>{document.querySelector('.pickpop')?.remove();
 const pop=el(`<div class="pickpop" role="listbox">${['F','L','R','A'].map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][T]}</span></button>`).join('')}</div>`);document.body.append(pop);
-const r=b.getBoundingClientRect(),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
+const r=rc(b),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
 const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
 pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][T]}</span>`;b.classList.remove('wrong');b.classList.add('set');beep(520);close();const nx=app.querySelector('#pal .pick:not(.set)');if(nx){nx.scrollIntoView({block:'nearest'});setTimeout(()=>openPick(nx),80)}}};
 q('#pal').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)openPick(b)});
@@ -191,7 +196,7 @@ if(bad.length){fails++;return msg(`Неверных мест: ${bad.length}. З�
 if(L.br){const B=L.br,T=B.kind==='words'?1:0,pal=q('#pal');pal.innerHTML=brHTML(B);q('#step').hidden=true;
 const openPick=b=>{document.querySelector('.pickpop')?.remove();
 const pop=el(`<div class="pickpop" role="listbox">${L.cmds.map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][0]}</span></button>`).join('')}</div>`);document.body.append(pop);
-const r=b.getBoundingClientRect(),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
+const r=rc(b),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
 const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
 pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][0]}</span>`;b.classList.add('set');beep(520);close()}};
 pal.addEventListener('click',e=>{const b=e.target.closest('.pick');if(b&&!busy)openPick(b)});
@@ -200,12 +205,12 @@ const blocked=v=>{const f=ahead(v);return (v.k.tables||[]).some(t=>t+''===f.key)
 const count=()=>views.reduce((a,v)=>a+v.lit.size,0);
 const alive=()=>views[0].svg.isConnected;
 const stepAll=async cs=>{const c0=cs.find(Boolean);if(c0)msg(SAY[c0]);const before=count();
-for(const [j,v] of views.entries()){if(!cs[j])continue;const e=exec(v,cs[j]);if(e)return views.length>1?`${e} (${j?'правая':'левая'} кухня)`:e}
+for(const [j,v] of views.entries()){if(!cs[j])continue;const e=exec(v,cs[j]);if(e)return views.length>1?`${e} (${j?'вторая':'первая'} кухня)`:e}
 views.forEach(place);if(count()>before){beep(660,.12);setTimeout(()=>beep(990,.15),110)}else beep(400,.05);await wait(430);return ''};
 q('#run').onclick=async()=>{if(busy)return;if([...pal.querySelectorAll('.pick')].some(b=>!b.dataset.v))return msg(B.else?'Сначала выбери команды для веток «то» и «иначе».':'Сначала выбери команды для ветки «то».');
 reset();lock(true);await wait(250);
 for(const c of B.pre){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
-const yes=views.map(blocked);msg(views.length>1?`Проверяю: впереди стол? Слева — ${yes[0]?'да':'нет'}, справа — ${yes[1]?'да':'нет'}.`:`Проверяю: впереди стол? ${yes[0]?'Да':'Нет'}.`);await wait(1100);if(!alive())return;
+const yes=views.map(blocked);msg(views.length>1?`Проверяю: впереди стол? На первой кухне — ${yes[0]?'да':'нет'}, на второй — ${yes[1]?'да':'нет'}.`:`Проверяю: впереди стол? ${yes[0]?'Да':'Нет'}.`);await wait(1100);if(!alive())return;
 const th=get('then'),el_=get('else'),n=Math.max(th.length,el_.length);
 for(let i=0;i<n;i++){const e=await stepAll(views.map((v,j)=>(yes[j]?th:el_)[i]));if(!alive())return;if(e)return fail(e)}
 for(const c of B.post){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
