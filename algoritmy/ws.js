@@ -14,7 +14,7 @@ const change=f=>{back.push(JSON.stringify([P,cur]));if(back.length>40)back.shift
 const make=k=>k.length===1?{c:k}:{t:k,...(k==='times'?{n:null}:{cond:null}),a:[],...(k==='else'?{b:[]}:{})};
 const add=(k,l,i)=>change(()=>{list(l).splice(i,0,typeof k==='string'?make(k):k);const t=typeof k==='string'&&k.length>1;cur=t?{l:join(l,i)+'.a',i:0}:{l,i:i+1};beep(520)});
 const remove=(l,i)=>change(()=>{list(l).splice(i,1);cur={l,i};beep(300)});
-function rows(a,l){let h='';const gap=i=>`<div class="gap${cur.l===l&&cur.i===i?' on':''}${a.length?'':' empty'}" data-l="${l}" data-i="${i}"><i>${a.length?'':'сюда нужны команды'}</i></div>`;
+function rows(a,l){let h='';const gap=i=>`<div class="gap${cur.l===l&&cur.i===i?' wcur':''}${a.length?'':' empty'}" data-l="${l}" data-i="${i}"><i>${a.length?'':'сюда нужны команды'}</i></div>`;
 a.forEach((b,i)=>{const p=join(l,i),cls=(hot===p?' hot':'')+(bad===p?' bad':''),x=`<button class="del" data-del="${l}|${i}" aria-label="Убрать блок">×</button>`,
 cond=`<button class="pick${b.cond?' set':''}" data-cond="${p}">${b.cond?SEE[b.cond]:'условие ▾'}</button>`;h+=gap(i);
 if(b.c){h+=`<div class="rw cmd c-${b.c}${cls}" data-l="${l}" data-i="${i}">${pic('ic-'+b.c,'tok')}<span>${REC[b.c][0]}</span>${x}</div>`;return}
@@ -25,7 +25,7 @@ pal.innerHTML=`<div class="wsp"><div>${['F','L','R','A'].map(k=>`<button data-ad
 const box=pal.querySelector('.wse');
 function draw(){const n=count(P);box.innerHTML=`<div class="fix">алг «Заказ»</div><div class="fix">нач</div><div class="in">${rows(P,'')}</div><div class="fix">кон</div>`;
 const u=q('#undo'),m=q('#cnt');if(u)u.disabled=running||!back.length;if(m){m.textContent=L.max?`Блоков: ${n} из ${L.max}`:`Блоков: ${n}`;m.classList.toggle('over',!!L.max&&n>L.max)}
-const k=box.querySelector(hot?'.hot':'.gap.on');if(k)k.scrollIntoView({block:'nearest'})}
+const k=box.querySelector(hot?'.hot':'.gap.wcur');if(k)k.scrollIntoView({block:'nearest'})}
 // выпадающий список условий или чисел
 function choose(b,opts,set){document.querySelector('.pickpop')?.remove();const pop=el(`<div class="pickpop ws" role="listbox">${opts.map(([k,t])=>`<button type="button" data-k="${k}"><span>${t}</span></button>`).join('')}</div>`);document.body.append(pop);
 const r=rc(b),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';

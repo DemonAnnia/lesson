@@ -310,9 +310,9 @@ html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
 .wse .pick{min-height:28px;padding:1px 9px;font:inherit;font-size:16px;border-radius:9px;border:2px dashed var(--acc);background:var(--card);color:inherit;box-shadow:none;cursor:pointer}.wse .pick.set{border-style:solid}
 .wse .gap{height:7px;position:relative;cursor:pointer}.wse .gap i{display:none}
 .wse .gap::before{content:'';position:absolute;left:0;right:30%;top:2px;height:3px;border-radius:2px;background:transparent}
-.wse .gap:hover::before{background:var(--line)}.wse .gap.on::before{background:var(--acc);animation:wsb 1.1s infinite}.wse .gap.at::before{background:#3ba82c;height:6px;top:0;animation:none}
+.wse .gap:hover::before{background:var(--line)}.wse .gap.wcur::before{background:var(--acc);animation:wsb 1.1s infinite}.wse .gap.at::before{background:#3ba82c;height:6px;top:0;animation:none}
 .wse .gap.empty{height:28px;margin:2px 0}.wse .gap.empty i{display:flex;align-items:center;height:100%;font-style:normal;font-size:14px;opacity:.6;padding-left:8px;border:1.5px dashed var(--line);border-radius:8px;width:max-content;padding-right:10px}
-.wse .gap.empty::before{display:none}.wse .gap.empty.on i{border-color:var(--acc);opacity:1}.wse .gap.empty.at i{border-color:#3ba82c;background:rgba(59,168,44,.18);opacity:1}
+.wse .gap.empty::before{display:none}.wse .gap.empty.wcur i{border-color:var(--acc);opacity:1}.wse .gap.empty.at i{border-color:#3ba82c;background:rgba(59,168,44,.18);opacity:1}
 .wse .hot{background:#ffd54d!important;color:#241a1a!important;border-color:#e8710a!important}.wse .bad{background:#f6c3bb!important;color:#241a1a!important;border-color:#c0392b!important}
 .busy .wsp{opacity:.45;pointer-events:none}.busy .gap::before{display:none}.busy .del{visibility:hidden}
 @keyframes wsb{50%{opacity:.25}}
@@ -325,3 +325,4 @@ html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
 .wse .del:focus-visible,.wse .pick:focus-visible{outline:2px solid var(--acc)}
 @media (max-width:700px),(max-height:500px){.wse .rw b,.wse .rw span{font-size:13.5px}.wse .pick{font-size:12.5px}}
 @media (max-width:700px){.wsp>div{gap:3px}.wsp button{font-size:11.5px;padding:2px 3px;gap:2px;min-width:0}.wsp .tok{width:14px;height:14px}}
+.wse .gap.empty{border:0}
