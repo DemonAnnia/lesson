@@ -16,11 +16,18 @@ if(r.kind==='words')return `<ol class="rec words">${r.steps.map((c,i)=>`<li>${ce
 if(r.kind==='flow')return `<div class="rec flow${r.steps.length>5?' many':''}"><span class="fl oval">Начало</span>${r.steps.map((c,i)=>`<span class="ar">↓</span><span class="fl box">${cell(i,c)}</span>`).join('')}<span class="ar">↓</span><span class="fl oval">Конец</span></div>`;
 return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${r.steps.map((c,i)=>`<div class="in">${cell(i,c)}</div>`).join('')}<div>кон</div></div>`}
 // условие: 'table' — «впереди стол»; {op:'и'|'или',a,b} или {op:'не',a} — составное; ask — слово выбирает игрок
-const SEE={front:'впереди стол',left:'слева стол',right:'справа стол'};
+const SEE={front:'впереди стол',left:'слева стол',right:'справа стол',free:'впереди свободно',nostove:'не (впереди плита)'};
 function condText(b){const c=b.cond;if(c==='table')return SEE.front;if(c.op==='не')return `не (${SEE[c.a]})`;
 const w=c.ask?'<button type="button" class="pick op" data-s="op" data-i="0" aria-label="Слово в условии: выбрать «и» или «или»">выбери ▾</button>':b.kind==='flow'?c.op:`<b>${c.op}</b>`;return `${SEE[c.a]}${b.kind==='flow'?'<br>':' '}${w} ${SEE[c.b]}`}
 // ветвление: заготовка записи, команды для веток «то» и «иначе» выбирает игрок
-function brHTML(b){const t=b.kind==='words'?1:0,txt=c=>REC[c][t],sl=(side,n)=>Array.from({length:n},(_,i)=>`<button type="button" class="pick" data-s="${side}" data-i="${i}" aria-label="Ветка «${side==='then'?'то':'иначе'}», команда ${i+1}: выбрать">выбери ▾</button>`),
+// цикл «пока»: в теле, в командах после цикла и в условии знаком «?» отмечены места, которые заполняет игрок
+function loopHTML(b){const t=b.kind==='words'?1:0,hole=(s,i,n)=>`<button type="button" class="pick" data-s="${s}" data-i="${i}" aria-label="${n}: выбрать">выбери ▾</button>`,
+txt=(s,a,n)=>a.map((c,i)=>c==='?'?hole(s,i,n):REC[c][s==='body'?0:t]),cd=b.cond==='?'?hole('cond',0,'Условие цикла'):SEE[b.cond],pre=txt('pre',b.pre,''),bd=txt('body',b.body,'Тело цикла'),po=txt('post',b.post,'После цикла');
+if(b.kind==='words')return `<ol class="rec words">${pre.map(c=>`<li>${c}</li>`).join('')}<li>Пока ${cd}, повторяй: ${bd.join(', ')}.</li>${po.map(c=>`<li>${c}</li>`).join('')}</ol>`;
+if(b.kind==='code')return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${pre.map(c=>`<div class="in">${c}</div>`).join('')}<div class="in">нц пока ${cd}</div>${bd.map(c=>`<div class="in2">${c}</div>`).join('')}<div class="in">кц</div>${po.map(c=>`<div class="in">${c}</div>`).join('')}<div>кон</div></div>`;
+const v='<i class="vl a"></i>',box=c=>c.startsWith('<')?c:`<span class="fl box">${c}</span>`;
+return `<div class="rec flow br fc"><span class="fl oval">Начало</span>${pre.length?v+pre.map(box).join(v):''}<i class="vl s"></i><div class="lw"><i class="bk"></i><i class="ex"></i>${v}<span class="fl dec"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,50 50,100 0,50" vector-effect="non-scaling-stroke"/></svg><span>${cd}?</span></span><b class="yn y">Да</b><b class="yn n">Нет</b>${v}${bd.map(box).join(v)}<i class="vl"></i></div><i class="lg"></i>${v}${po.map(box).join(v)}${v}<span class="fl oval">Конец</span></div>`}
+function brHTML(b){if(b.loop)return loopHTML(b);const t=b.kind==='words'?1:0,txt=c=>REC[c][t],sl=(side,n)=>Array.from({length:n},(_,i)=>`<button type="button" class="pick" data-s="${side}" data-i="${i}" aria-label="Ветка «${side==='then'?'то':'иначе'}», команда ${i+1}: выбрать">выбери ▾</button>`),
 th=sl('then',b.then),el=sl('else',b.else),cd=condText(b);
 if(b.kind==='words')return `<ol class="rec words">${b.pre.map(c=>`<li>${txt(c)}</li>`).join('')}<li>Если ${cd}, то ${th.join(', ')}${b.else?`, иначе ${el.join(', ')}`:''}.</li>${b.post.map(c=>`<li>${txt(c)}</li>`).join('')}</ol>`;
 if(b.kind==='flow'){const v='<i class="vl a"></i>',end='<i class="vl g"></i>',boxes=a=>a.map(c=>`<span class="fl box">${txt(c)}</span>`).join(v),
@@ -157,7 +164,7 @@ function broken(){for(let i=0;i<prog.length;i++){if(!isLoop(prog[i]))continue;if
 const lock=b=>{busy=b;['#run','#del','#clear'].forEach(s=>q(s).disabled=b);if(!stepping)q('#step').disabled=b};
 // запуск нетронутой сломанной программы — это наблюдение, а не ошибка
 const untouched=()=>L.start&&prog.join()===L.start.join();
-const fail=t=>{if(!untouched())fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(untouched()?`${t} ${L.fix||`Это нарушает свойство «${L.prop}»:`} ${L.todo}`:fails<2?t:L.br?.cond.ask&&fails<4?`${t} Подсказка: в условии нужно слово «${L.br.cond.op}».`:L.br?`${t} Подсказка: в ветке «то» ${fails<4&&L.br.then>1?'первая команда —':'нужно:'} ${L.hint.slice(0,fails<4?1:L.br.then).map(c=>C(c)[1]).join(', ')}.`:`${t} Подсказка, начни так: ${[...LV[n].hint].slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7))).map(c=>C(c)[1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
+const fail=t=>{if(!untouched())fails++;step=0;stepping=false;lock(false);q('#step').disabled=false;draw();msg(untouched()?`${t} ${L.fix||`Это нарушает свойство «${L.prop}»:`} ${L.todo}`:fails<2?t:L.tips?`${t} Подсказка: ${L.tips[fails<4?0:L.tips.length-1]}`:L.br?.cond.ask&&fails<4?`${t} Подсказка: в условии нужно слово «${L.br.cond.op}».`:L.br?`${t} Подсказка: в ветке «то» ${fails<4&&L.br.then>1?'первая команда —':'нужно:'} ${L.hint.slice(0,fails<4?1:L.br.then).map(c=>C(c)[1]).join(', ')}.`:`${t} Подсказка, начни так: ${[...LV[n].hint].slice(0,Math.ceil(LV[n].hint.length*(fails<4?.4:.7))).map(c=>C(c)[1]).join(', ')}.`);beep(150,.3,'sawtooth');q('.boards').classList.add('shake');setTimeout(()=>q('.boards')?.classList.remove('shake'),400)};
 async function one(p){const c=prog[p.i];draw(p.i);
 if(c==='stir')return 'Мешаю суп, мешаю… Когда остановиться, не сказано. Такая программа сама не закончится!';
 if(c==='whole')return '«Приготовь всё»? Это не один шаг! Разбей на команды, которые я делаю по одной.';
@@ -199,10 +206,10 @@ q('#chk').onclick=()=>{if(busy)return;if([...app.querySelectorAll('#pal .pick')]
 if(bad.length){fails++;return msg(`Неверных мест: ${bad.length}. Запусти программу, нажми «Шаг» и сверь.`)}win()}}
 if(L.br){const B=L.br,T=B.kind==='words'?1:0,pal=q('#pal');pal.innerHTML=brHTML(B);q('#step').hidden=true;
 const openPick=b=>{document.querySelector('.pickpop')?.remove();
-const pop=el(`<div class="pickpop" role="listbox">${b.dataset.s==='op'?['и','или'].map(k=>`<button type="button" data-k="${k}"><span>${k}</span></button>`).join(''):L.cmds.map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][0]}</span></button>`).join('')}</div>`);document.body.append(pop);
+const pop=el(`<div class="pickpop" role="listbox">${b.dataset.s==='cond'?B.opts.map(k=>`<button type="button" data-k="${k}"><span>${SEE[k]}</span></button>`).join(''):b.dataset.s==='op'?['и','или'].map(k=>`<button type="button" data-k="${k}"><span>${k}</span></button>`).join(''):L.cmds.map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][0]}</span></button>`).join('')}</div>`);document.body.append(pop);
 const r=rc(b),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
 const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
-pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=b.dataset.s==='op'?`<span>${o.dataset.k}</span>`:`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][0]}</span>`;b.classList.add('set');beep(520);close()}};
+pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=b.dataset.s==='cond'?`<span>${SEE[o.dataset.k]}</span>`:b.dataset.s==='op'?`<span>${o.dataset.k}</span>`:`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][0]}</span>`;b.classList.add('set');beep(520);close()}};
 pal.addEventListener('click',e=>{const b=e.target.closest('.pick');if(b&&!busy)openPick(b)});
 const get=s=>[...pal.querySelectorAll(`.pick[data-s="${s}"]`)].map(b=>b.dataset.v);
 const blocked=v=>{const f=ahead(v);return (v.k.tables||[]).some(t=>t+''===f.key)||f.x<0||f.y<0||f.x>=v.k.w||f.y>=v.k.h};
@@ -211,9 +218,22 @@ const alive=()=>views[0].svg.isConnected;
 const stepAll=async cs=>{const c0=cs.find(Boolean);if(c0)msg(SAY[c0]);const before=count();
 for(const [j,v] of views.entries()){if(!cs[j])continue;const e=exec(v,cs[j]);if(e)return views.length>1?`${e} (${j?'вторая':'первая'} кухня)`:e}
 views.forEach(place);if(count()>before){beep(660,.12);setTimeout(()=>beep(990,.15),110)}else beep(400,.05);await wait(430);return ''};
-q('#run').onclick=async()=>{if(busy)return;if([...pal.querySelectorAll('.pick')].some(b=>!b.dataset.v))return msg(B.cond.ask?'Сначала выбери слово в условии и команды для ветки «то».':B.else?'Сначала выбери команды для веток «то» и «иначе».':'Сначала выбери команды для ветки «то».');
+q('#run').onclick=async()=>{if(busy)return;if([...pal.querySelectorAll('.pick')].some(b=>!b.dataset.v))return msg(B.loop?'Сначала заполни все места «выбери».':B.cond.ask?'Сначала выбери слово в условии и команды для ветки «то».':B.else?'Сначала выбери команды для веток «то» и «иначе».':'Сначала выбери команды для ветки «то».');
 reset();lock(true);await wait(250);
 for(const c of B.pre){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
+if(B.loop){const fill=(s,a)=>{const g=get(s);let i=0;return a.map(c=>c==='?'?g[i++]:c)},body=fill('body',B.body),post=fill('post',B.post),key=B.cond==='?'?get('cond')[0]:B.cond;
+const at=(v,k)=>{const d=DIR[(v.d+k)%4];return [v.x+d[0],v.y+d[1]]},see=v=>key==='free'?free(v,...at(v,0)):key==='nostove'?!inList(v.k.stoves,...at(v,0)):inList(v.k.tables,...at(v,{front:0,right:1,left:3}[key]));
+const out=views.map(()=>false),reps=views.map(()=>0),yn=b=>b?'да':'нет',N=['Первая кухня','вторая'],Q=SEE[key][0].toUpperCase()+SEE[key].slice(1);
+for(let k=1;;k++){const was=[...out],yes=views.map((v,j)=>!out[j]&&see(v));
+msg(`Проверка ${k}. ${Q}? ${views.map((v,j)=>`${N[j]} — ${was[j]?'уже вышла из цикла':yn(yes[j])}`).join(', ')}.`);
+yes.forEach((y,j)=>{if(!y)out[j]=true;views[j].svg.classList.toggle('look',y)});await wait(k<3?1900:1300);if(!alive())return;
+if(out.every(Boolean))break;
+if(k>12){views.forEach(v=>v.svg.classList.remove('look'));return fail('Цикл не заканчивается: ответ всё время «да». Тело цикла должно привести к ответу «нет».')}
+yes.forEach((y,j)=>{if(y)reps[j]++});
+for(const c of body){const e=await stepAll(yes.map(y=>y?c:null));if(!alive())return;if(e){views.forEach(v=>v.svg.classList.remove('look'));return fail(e)}}}
+msg(`Выход из цикла. Повторов: первая кухня — ${reps[0]}, вторая — ${reps[1]}.`);await wait(1900);if(!alive())return;
+for(const c of post){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
+draw();return result()}
 const X=B.cond,op=X.ask?get('op')[0]:X.op,near=(v,k)=>{const d=DIR[(v.d+{front:0,right:1,left:3}[k])%4];return v.k.tables.some(t=>t+''===(v.x+d[0])+','+(v.y+d[1]))};
 let yes;if(X==='table')yes=views.map(blocked);else{yes=[];const yn=b=>b?'да':'нет';
 for(const [j,v] of views.entries()){const p=near(v,X.a),r=X.b&&near(v,X.b),all=op==='не'?!p:op==='и'?p&&r:p||r;yes.push(all);v.svg.classList.add('look');
@@ -256,9 +276,10 @@ function hub(){app.innerHTML=`<div class="wrap"><header><b>Информатик�
 <button class="card" data-go="4"><b>Смена 4</b><br>Линейные алгоритмы и ветвление</button>
 <button class="card" data-go="5"><b>Смена 5</b><br>Неполное ветвление</button>
 <button class="card" data-go="6"><b>Смена 6</b><br>Составные условия: «и», «или», «не»</button>
+<button class="card" data-go="7"><b>Смена 7</b><br>Цикл «пока»</button>
 <button class="card" data-cheat><b>Шпаргалка</b><br>Алгоритм, исполнитель, свойства</button></div></div>`;window.wireTheme()}
 // адрес после # : пусто — кафе, 1 — смена, 1-3 — уровень
-function route(){const h=location.hash.slice(1),m=h.match(/^([123456])(?:-([1-6]))?$/);scrollTo(0,0);
+function route(){const h=location.hash.slice(1),m=h.match(/^([1234567])(?:-([1-6]))?$/);scrollTo(0,0);
 if(m){openShift(m[1]);if(m[2]){n=m[2]-1;level()}else intro()}else{hub();if(h==='shpargalka')cheat()}}
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 app.addEventListener('click',e=>{if(e.target.closest('[data-cheat]'))return cheat();const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});

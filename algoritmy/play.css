@@ -267,3 +267,19 @@ html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
 .pal.recpal .rec.flow.br.fc.big{--d:88px}.fc.big .dec>span{text-align:center;line-height:1.2}
 @media (orientation:portrait) and (max-width:700px){.pal.recpal .rec.flow.br.fc.big{--d:70px}.pal.recpal .rec.flow.br.fc.big .fl.dec{font-size:13px}}
 @media (max-height:500px){.pal.recpal .rec.flow.br.fc.big{--d:56px}}
+
+/* цикл «пока» в блок-схеме: .bk — возврат к ромбу, .ex — выход по «Нет» */
+.fc .vl.s{height:calc(var(--h)*.7)}
+.fc .lw{position:relative;width:100%;display:flex;flex-direction:column;align-items:center}
+.pal.recpal .rec.flow.br.fc .lw .fl.dec{width:60%}
+.fc .bk{position:absolute;left:7%;right:50%;top:calc(var(--w)/-2);bottom:0;border:var(--w) solid var(--ink);border-right:0}
+.fc .bk::after{content:'';position:absolute;right:1px;top:calc(var(--w)/-2);width:9px;height:12px;transform:translateY(-50%);background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%)}
+.fc .lw>.vl.a:nth-child(3){height:calc(var(--h) + 5px)}
+.fc .ex{position:absolute;left:80%;right:7%;top:calc(var(--h) + 5px + var(--d)/2 - var(--w)/2);bottom:calc(var(--h)*-1);border-top:var(--w) solid var(--ink);border-right:var(--w) solid var(--ink)}
+.fc .lg{width:43%;margin-left:43%;height:var(--w);margin-top:calc(var(--h) - var(--w));background:var(--ink);flex:none}
+.rec.flow.br.fc .yn.y{top:calc(var(--h) + 6px + var(--d));left:calc(50% + 10px)}.rec.flow.br.fc .yn.n{top:calc(var(--h) + 5px + var(--d)/2 - 21px);left:82%}
+.fc .yn.y+.yn.n+.vl.a{height:calc(var(--h) + 6px)}
+.fc .lw .pick{position:relative;z-index:1}.fc .lw>.vl:last-child{z-index:2}
+.fc .bk,.fc .ex,.fc .vl{pointer-events:none}
+@media (orientation:portrait) and (max-width:700px){.pal.recpal .rec.flow.br.fc .lw .fl.dec{font-size:12px}}
+@media (max-height:500px){.pal.recpal .rec.flow.br.fc .lw .fl.dec{font-size:11px}}
