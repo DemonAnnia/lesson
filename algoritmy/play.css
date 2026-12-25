@@ -260,3 +260,10 @@ html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
 .pal.recpal .rec.flow.br.fc{--h:9px;--d:38px}.pal.recpal .rec.flow.br.fc .fl{font-size:13px;padding:1px 12px}.rec.flow.br.fc .yn{font-size:13px}
 }
 @media (max-height:500px){.pal.recpal .rec.flow.br.fc{--h:9px;--d:32px}.pal.recpal .rec.flow.br.fc .fl{padding:0 10px}.pal.recpal .rec.flow.br.fc .pick{min-height:24px;padding:0 7px}.pal.recpal .rec.flow.br.fc .pick .tok{width:18px;height:18px}.panel.wr .pal.recpal:has(.fc){padding:4px 8px}}
+
+/* составные условия */
+.boards svg.look{filter:drop-shadow(0 0 5px var(--acc)) drop-shadow(0 0 2px var(--acc))}
+.pickpop:has([data-k="и"]) button{justify-content:center;min-width:84px;font-size:18px}
+.pal.recpal .rec.flow.br.fc.big{--d:88px}.fc.big .dec>span{text-align:center;line-height:1.2}
+@media (orientation:portrait) and (max-width:700px){.pal.recpal .rec.flow.br.fc.big{--d:70px}.pal.recpal .rec.flow.br.fc.big .fl.dec{font-size:13px}}
+@media (max-height:500px){.pal.recpal .rec.flow.br.fc.big{--d:56px}}
