@@ -16,16 +16,17 @@ if(r.kind==='words')return `<ol class="rec words">${r.steps.map((c,i)=>`<li>${ce
 if(r.kind==='flow')return `<div class="rec flow${r.steps.length>5?' many':''}"><span class="fl oval">Начало</span>${r.steps.map((c,i)=>`<span class="ar">↓</span><span class="fl box">${cell(i,c)}</span>`).join('')}<span class="ar">↓</span><span class="fl oval">Конец</span></div>`;
 return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${r.steps.map((c,i)=>`<div class="in">${cell(i,c)}</div>`).join('')}<div>кон</div></div>`}
 // условие: 'table' — «впереди стол»; {op:'и'|'или',a,b} или {op:'не',a} — составное; ask — слово выбирает игрок
-const SEE={front:'впереди стол',left:'слева стол',right:'справа стол',free:'впереди свободно',nostove:'не (впереди плита)'};
+const SEE={front:'впереди стол',left:'слева стол',right:'справа стол',free:'впереди свободно',nostove:'не (впереди плита)',stove:'впереди плита',lstove:'слева плита',nofree:'не (впереди свободно)'};
 function condText(b){const c=b.cond;if(c==='table')return SEE.front;if(c.op==='не')return `не (${SEE[c.a]})`;
 const w=c.ask?'<button type="button" class="pick op" data-s="op" data-i="0" aria-label="Слово в условии: выбрать «и» или «или»">выбери ▾</button>':b.kind==='flow'?c.op:`<b>${c.op}</b>`;return `${SEE[c.a]}${b.kind==='flow'?'<br>':' '}${w} ${SEE[c.b]}`}
 // ветвление: заготовка записи, команды для веток «то» и «иначе» выбирает игрок
 // цикл «пока»: в теле, в командах после цикла и в условии знаком «?» отмечены места, которые заполняет игрок
 function loopHTML(b){const t=b.kind==='words'?1:0,hole=(s,i,n)=>`<button type="button" class="pick" data-s="${s}" data-i="${i}" aria-label="${n}: выбрать">выбери ▾</button>`,
-txt=(s,a,n)=>a.map((c,i)=>c==='?'?hole(s,i,n):REC[c][s==='body'?0:t]),cd=b.cond==='?'?hole('cond',0,'Условие цикла'):SEE[b.cond],pre=txt('pre',b.pre,''),bd=txt('body',b.body,'Тело цикла'),po=txt('post',b.post,'После цикла');
-if(b.kind==='words')return `<ol class="rec words">${pre.map(c=>`<li>${c}</li>`).join('')}<li>Пока ${cd}, повторяй: ${bd.join(', ')}.</li>${po.map(c=>`<li>${c}</li>`).join('')}</ol>`;
-if(b.kind==='code')return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${pre.map(c=>`<div class="in">${c}</div>`).join('')}<div class="in">нц пока ${cd}</div>${bd.map(c=>`<div class="in2">${c}</div>`).join('')}<div class="in">кц</div>${po.map(c=>`<div class="in">${c}</div>`).join('')}<div>кон</div></div>`;
+txt=(s,a,n)=>a.map((c,i)=>c==='?'?hole(s,i,n):REC[c][s==='body'?0:t]),un=b.type==='until',nn=b.type==='times'?(b.n==='?'?hole('n',0,'Число повторов'):b.n):'',cd=b.cond==='?'?hole('cond',0,'Условие цикла'):SEE[b.cond],pre=txt('pre',b.pre,''),bd=txt('body',b.body,'Тело цикла'),po=txt('post',b.post,'После цикла');
+if(b.kind==='words')return `<ol class="rec words">${pre.map(c=>`<li>${c}</li>`).join('')}<li>${un?`Повторяй: ${bd.join(', ')} — до тех пор, пока не станет «${cd}»`:`Пока ${cd}, повторяй: ${bd.join(', ')}`}.</li>${po.map(c=>`<li>${c}</li>`).join('')}</ol>`;
+if(b.kind==='code')return `<div class="rec code"><div>алг «Рецепт»</div><div>нач</div>${pre.map(c=>`<div class="in">${c}</div>`).join('')}<div class="in">нц${nn?` ${nn} раз`:un?'':` пока ${cd}`}</div>${bd.map(c=>`<div class="in2">${c}</div>`).join('')}<div class="in">кц${un?` при ${cd}`:''}</div>${po.map(c=>`<div class="in">${c}</div>`).join('')}<div>кон</div></div>`;
 const v='<i class="vl a"></i>',box=c=>c.startsWith('<')?c:`<span class="fl box">${c}</span>`;
+if(un)return `<div class="rec flow br fc"><span class="fl oval">Начало</span>${pre.length?v+pre.map(box).join(v):''}<i class="vl s"></i><div class="lw un"><i class="bt"></i><i class="bu"></i>${v}${bd.map(box).join(v)}${v}<span class="fl dec"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,50 50,100 0,50" vector-effect="non-scaling-stroke"/></svg><span>${cd}?</span></span><b class="yn y">Да</b><b class="yn n">Нет</b></div>${v}${po.map(box).join(v)}${v}<span class="fl oval">Конец</span></div>`;
 return `<div class="rec flow br fc"><span class="fl oval">Начало</span>${pre.length?v+pre.map(box).join(v):''}<i class="vl s"></i><div class="lw"><i class="bk"></i><i class="ex"></i>${v}<span class="fl dec"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,0 100,50 50,100 0,50" vector-effect="non-scaling-stroke"/></svg><span>${cd}?</span></span><b class="yn y">Да</b><b class="yn n">Нет</b>${v}${bd.map(box).join(v)}<i class="vl"></i></div><i class="lg"></i>${v}${po.map(box).join(v)}${v}<span class="fl oval">Конец</span></div>`}
 function brHTML(b){if(b.loop)return loopHTML(b);const t=b.kind==='words'?1:0,txt=c=>REC[c][t],sl=(side,n)=>Array.from({length:n},(_,i)=>`<button type="button" class="pick" data-s="${side}" data-i="${i}" aria-label="Ветка «${side==='then'?'то':'иначе'}», команда ${i+1}: выбрать">выбери ▾</button>`),
 th=sl('then',b.then),el=sl('else',b.else),cd=condText(b);
@@ -206,10 +207,10 @@ q('#chk').onclick=()=>{if(busy)return;if([...app.querySelectorAll('#pal .pick')]
 if(bad.length){fails++;return msg(`Неверных мест: ${bad.length}. Запусти программу, нажми «Шаг» и сверь.`)}win()}}
 if(L.br){const B=L.br,T=B.kind==='words'?1:0,pal=q('#pal');pal.innerHTML=brHTML(B);q('#step').hidden=true;
 const openPick=b=>{document.querySelector('.pickpop')?.remove();
-const pop=el(`<div class="pickpop" role="listbox">${b.dataset.s==='cond'?B.opts.map(k=>`<button type="button" data-k="${k}"><span>${SEE[k]}</span></button>`).join(''):b.dataset.s==='op'?['и','или'].map(k=>`<button type="button" data-k="${k}"><span>${k}</span></button>`).join(''):L.cmds.map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][0]}</span></button>`).join('')}</div>`);document.body.append(pop);
+const pop=el(`<div class="pickpop" role="listbox">${b.dataset.s==='n'?B.nopts.map(k=>`<button type="button" data-k="${k}"><span>${k}</span></button>`).join(''):b.dataset.s==='cond'?B.opts.map(k=>`<button type="button" data-k="${k}"><span>${SEE[k]}</span></button>`).join(''):b.dataset.s==='op'?['и','или'].map(k=>`<button type="button" data-k="${k}"><span>${k}</span></button>`).join(''):L.cmds.map(k=>`<button type="button" data-k="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][0]}</span></button>`).join('')}</div>`);document.body.append(pop);
 const r=rc(b),w=pop.offsetWidth*UI(),h=pop.offsetHeight*UI();pop.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';pop.style.top=(r.bottom+h+8>innerHeight?Math.max(6,r.top-h-4):r.bottom+4)+'px';
 const close=()=>{pop.remove();removeEventListener('pointerdown',away,true)},away=ev=>{if(!pop.contains(ev.target))close()};setTimeout(()=>addEventListener('pointerdown',away,true));
-pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=b.dataset.s==='cond'?`<span>${SEE[o.dataset.k]}</span>`:b.dataset.s==='op'?`<span>${o.dataset.k}</span>`:`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][0]}</span>`;b.classList.add('set');beep(520);close()}};
+pop.onclick=ev=>{const o=ev.target.closest('[data-k]');if(!o)return;b.dataset.v=o.dataset.k;b.innerHTML=b.dataset.s==='n'?`<span>${o.dataset.k}</span>`:b.dataset.s==='cond'?`<span>${SEE[o.dataset.k]}</span>`:b.dataset.s==='op'?`<span>${o.dataset.k}</span>`:`${pic('ic-'+o.dataset.k,'tok')}<span>${REC[o.dataset.k][0]}</span>`;b.classList.add('set');beep(520);close()}};
 pal.addEventListener('click',e=>{const b=e.target.closest('.pick');if(b&&!busy)openPick(b)});
 const get=s=>[...pal.querySelectorAll(`.pick[data-s="${s}"]`)].map(b=>b.dataset.v);
 const blocked=v=>{const f=ahead(v);return (v.k.tables||[]).some(t=>t+''===f.key)||f.x<0||f.y<0||f.x>=v.k.w||f.y>=v.k.h};
@@ -222,16 +223,21 @@ q('#run').onclick=async()=>{if(busy)return;if([...pal.querySelectorAll('.pick')]
 reset();lock(true);await wait(250);
 for(const c of B.pre){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
 if(B.loop){const fill=(s,a)=>{const g=get(s);let i=0;return a.map(c=>c==='?'?g[i++]:c)},body=fill('body',B.body),post=fill('post',B.post),key=B.cond==='?'?get('cond')[0]:B.cond;
-const at=(v,k)=>{const d=DIR[(v.d+k)%4];return [v.x+d[0],v.y+d[1]]},see=v=>key==='free'?free(v,...at(v,0)):key==='nostove'?!inList(v.k.stoves,...at(v,0)):inList(v.k.tables,...at(v,{front:0,right:1,left:3}[key]));
-const out=views.map(()=>false),reps=views.map(()=>0),yn=b=>b?'да':'нет',N=['Первая кухня','вторая'],Q=SEE[key][0].toUpperCase()+SEE[key].slice(1);
-for(let k=1;;k++){const was=[...out],yes=views.map((v,j)=>!out[j]&&see(v));
+const at=(v,k)=>{const d=DIR[(v.d+k)%4];return [v.x+d[0],v.y+d[1]]},see=v=>key==='free'?free(v,...at(v,0)):key==='nofree'?!free(v,...at(v,0)):key==='nostove'?!inList(v.k.stoves,...at(v,0)):key==='stove'?inList(v.k.stoves,...at(v,0)):key==='lstove'?inList(v.k.stoves,...at(v,3)):inList(v.k.tables,...at(v,{front:0,right:1,left:3}[key]));
+if(B.type==='times'){const N=B.n==='?'?+get('n')[0]:B.n;
+for(let k=1;k<=N;k++){msg(`Повтор ${k} из ${N}.`);await wait(k<3?1000:700);if(!alive())return;
+for(const c of body){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(`Повтор ${k}. ${e}`)}}
+msg(`Цикл закончен. Повторов: ${N}.`);await wait(1300);if(!alive())return}
+else{const until=B.type==='until',out=views.map(()=>false),reps=views.map(()=>0),yn=b=>b?'да':'нет',N=['Первая кухня','вторая'],Q=SEE[key][0].toUpperCase()+SEE[key].slice(1);
+const doBody=async go=>{go.forEach((y,j)=>{if(y)reps[j]++});for(const c of body){const e=await stepAll(go.map(y=>y?c:null));if(!alive())return false;if(e){views.forEach(v=>v.svg.classList.remove('look'));fail(e);return false}}return true};
+if(until){msg('Сначала выполняем тело цикла, проверка будет после.');await wait(1500);if(!alive())return}
+for(let k=1;;k++){if(until&&!await doBody(out.map(o=>!o)))return;const was=[...out],yes=views.map((v,j)=>!out[j]&&see(v));
 msg(`Проверка ${k}. ${Q}? ${views.map((v,j)=>`${N[j]} — ${was[j]?'уже вышла из цикла':yn(yes[j])}`).join(', ')}.`);
-yes.forEach((y,j)=>{if(!y)out[j]=true;views[j].svg.classList.toggle('look',y)});await wait(k<3?1900:1300);if(!alive())return;
+yes.forEach((y,j)=>{if(y===until)out[j]=true;views[j].svg.classList.toggle('look',!out[j])});await wait(k<3?1900:1300);if(!alive())return;
 if(out.every(Boolean))break;
-if(k>12){views.forEach(v=>v.svg.classList.remove('look'));return fail('Цикл не заканчивается: ответ всё время «да». Тело цикла должно привести к ответу «нет».')}
-yes.forEach((y,j)=>{if(y)reps[j]++});
-for(const c of body){const e=await stepAll(yes.map(y=>y?c:null));if(!alive())return;if(e){views.forEach(v=>v.svg.classList.remove('look'));return fail(e)}}}
-msg(`Выход из цикла. Повторов: первая кухня — ${reps[0]}, вторая — ${reps[1]}.`);await wait(1900);if(!alive())return;
+if(k>12){views.forEach(v=>v.svg.classList.remove('look'));return fail(`Цикл не заканчивается: ответ всё время «${until?'нет':'да'}». Тело цикла должно привести к ответу «${until?'да':'нет'}».`)}
+if(!until&&!await doBody(yes))return}
+msg(`Выход из цикла. Повторов: первая кухня — ${reps[0]}, вторая — ${reps[1]}.`);await wait(1900);if(!alive())return}
 for(const c of post){const e=await stepAll(views.map(()=>c));if(!alive())return;if(e)return fail(e)}
 draw();return result()}
 const X=B.cond,op=X.ask?get('op')[0]:X.op,near=(v,k)=>{const d=DIR[(v.d+{front:0,right:1,left:3}[k])%4];return v.k.tables.some(t=>t+''===(v.x+d[0])+','+(v.y+d[1]))};
@@ -277,9 +283,10 @@ function hub(){app.innerHTML=`<div class="wrap"><header><b>Информатик�
 <button class="card" data-go="5"><b>Смена 5</b><br>Неполное ветвление</button>
 <button class="card" data-go="6"><b>Смена 6</b><br>Составные условия: «и», «или», «не»</button>
 <button class="card" data-go="7"><b>Смена 7</b><br>Цикл «пока»</button>
+<button class="card" data-go="8"><b>Смена 8</b><br>Циклы «до тех пор» и «N раз»</button>
 <button class="card" data-cheat><b>Шпаргалка</b><br>Алгоритм, исполнитель, свойства</button></div></div>`;window.wireTheme()}
 // адрес после # : пусто — кафе, 1 — смена, 1-3 — уровень
-function route(){const h=location.hash.slice(1),m=h.match(/^([1234567])(?:-([1-6]))?$/);scrollTo(0,0);
+function route(){const h=location.hash.slice(1),m=h.match(/^([12345678])(?:-([1-6]))?$/);scrollTo(0,0);
 if(m){openShift(m[1]);if(m[2]){n=m[2]-1;level()}else intro()}else{hub();if(h==='shpargalka')cheat()}}
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 app.addEventListener('click',e=>{if(e.target.closest('[data-cheat]'))return cheat();const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});

@@ -283,3 +283,11 @@ html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
 .fc .bk,.fc .ex,.fc .vl{pointer-events:none}
 @media (orientation:portrait) and (max-width:700px){.pal.recpal .rec.flow.br.fc .lw .fl.dec{font-size:12px}}
 @media (max-height:500px){.pal.recpal .rec.flow.br.fc .lw .fl.dec{font-size:11px}}
+
+/* цикл «до тех пор» в блок-схеме: ромб после тела, «Нет» возвращает наверх */
+.fc .bt,.fc .bu{position:absolute;left:7%;pointer-events:none}
+.fc .bt{right:50%;top:calc(var(--w)/-2);height:var(--w);background:var(--ink)}
+.fc .bt::after{content:'';position:absolute;right:1px;top:50%;width:9px;height:12px;transform:translateY(-50%);background:var(--ink);clip-path:polygon(0 0,100% 50%,0 100%)}
+.fc .bu{right:80%;top:calc(var(--w)/-2);bottom:calc(var(--d)/2 - var(--w)/2);border-left:var(--w) solid var(--ink);border-bottom:var(--w) solid var(--ink)}
+.rec.flow.br.fc .un .yn.y{top:calc(100% + 1px);left:calc(50% + 10px)}.rec.flow.br.fc .un .yn.n{top:auto;bottom:calc(var(--d)/2 + 4px);left:9%}
+.fc .un+.vl.a{height:calc(var(--h) + 7px)}
