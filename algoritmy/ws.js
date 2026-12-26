@@ -14,16 +14,16 @@ const change=f=>{back.push(JSON.stringify([P,cur]));if(back.length>40)back.shift
 const make=k=>k.length===1?{c:k}:{t:k,...(k==='times'?{n:null}:{cond:null}),a:[],...(k==='else'?{b:[]}:{})};
 const add=(k,l,i)=>change(()=>{list(l).splice(i,0,typeof k==='string'?make(k):k);const t=typeof k==='string'&&k.length>1;cur=t?{l:join(l,i)+'.a',i:0}:{l,i:i+1};beep(520)});
 const remove=(l,i)=>change(()=>{list(l).splice(i,1);cur={l,i};beep(300)});
-function rows(a,l){let h='';const gap=i=>`<div class="gap${cur.l===l&&cur.i===i?' wcur':''}${a.length?'':' empty'}" data-l="${l}" data-i="${i}"><i>${a.length?'':'сюда нужны команды'}</i></div>`;
+function rows(a,l){let h='';const gap=i=>{const z=i===a.length&&i?a[i-1].t:'',t=!a.length?'сюда нужны команды':z?`+ сюда, после «${z==='if'||z==='else'?'все':'кц'}»`:'';return `<div class="gap${cur.l===l&&cur.i===i?' wcur':''}${t?' empty':''}${z?' tail':''}" data-l="${l}" data-i="${i}"><i>${t}</i></div>`};
 a.forEach((b,i)=>{const p=join(l,i),cls=(hot===p?' hot':'')+(bad===p?' bad':''),x=`<button class="del" data-del="${l}|${i}" aria-label="Убрать блок">×</button>`,
 cond=`<button class="pick${b.cond?' set':''}" data-cond="${p}">${b.cond?SEE[b.cond]:'условие ▾'}</button>`;h+=gap(i);
 if(b.c){h+=`<div class="rw cmd c-${b.c}${cls}" data-l="${l}" data-i="${i}">${pic('ic-'+b.c,'tok')}<span>${REC[b.c][0]}</span>${x}</div>`;return}
 const head={times:`<b>нц</b> <button class="pick${b.n?' set':''}" data-num="${p}">${b.n||'сколько ▾'}</button> <b>раз</b>`,while:`<b>нц пока</b> ${cond}`,until:'<b>нц</b>',if:`<b>если</b> ${cond} <b>то</b>`}[b.t==='else'?'if':b.t];
-h+=`<div class="blk k-${b.t}"><div class="rw hd${cls}" data-l="${l}" data-i="${i}">${head}${x}</div><div class="in">${rows(b.a,p+'.a')}</div>${b.b?`<div class="rw md"><b>иначе</b></div><div class="in">${rows(b.b,p+'.b')}</div>`:''}<div class="rw ft${b.t==='until'?cls:''}"><b>${b.t==='until'?'кц при</b> '+cond+'<b>':b.t==='if'||b.t==='else'?'все':'кц'}</b></div></div>`});
+h+=`<div class="blk k-${b.t}"><div class="rw hd${cls}" data-l="${l}" data-i="${i}">${head}${x}</div><div class="in">${rows(b.a,p+'.a')}</div>${b.b?`<div class="rw md" data-to="${p}.b|0"><b>иначе</b></div><div class="in">${rows(b.b,p+'.b')}</div>`:''}<div class="rw ft${b.t==='until'?cls:''}" data-to="${l}|${i+1}"><b>${b.t==='until'?'кц при</b> '+cond+'<b>':b.t==='if'||b.t==='else'?'все':'кц'}</b></div></div>`});
 return h+gap(a.length)}
 pal.innerHTML=`<div class="wsp"><div>${['F','L','R','A'].map(k=>`<button data-add="${k}">${pic('ic-'+k,'tok')}<span>${REC[k][0]}</span></button>`).join('')}</div><div>${Object.keys(WS_NAME).map(k=>`<button class="k-${k}" data-add="${k}"><span>${WS_NAME[k]}</span></button>`).join('')}</div></div><div class="wse"></div>`;
 const box=pal.querySelector('.wse');
-function draw(){const n=count(P);box.innerHTML=`<div class="fix">алг «Заказ»</div><div class="fix">нач</div><div class="in">${rows(P,'')}</div><div class="fix">кон</div>`;
+function draw(){const n=count(P);box.innerHTML=`<div class="fix">алг «Заказ»</div><div class="fix">нач</div><div class="in">${rows(P,'')}</div><div class="fix" data-to="|${P.length}">кон</div>`;
 const u=q('#undo'),m=q('#cnt');if(u)u.disabled=running||!back.length;if(m){m.textContent=L.max?`Блоков: ${n} из ${L.max}`:`Блоков: ${n}`;m.classList.toggle('over',!!L.max&&n>L.max)}
 const k=box.querySelector(hot?'.hot':'.gap.wcur');if(k)k.scrollIntoView({block:'nearest'})}
 // выпадающий список условий или чисел
@@ -33,12 +33,12 @@ const away=e=>{if(!pop.contains(e.target))close()},close=()=>{pop.remove();remov
 pop.onclick=e=>{const o=e.target.closest('[data-k]');if(!o)return;close();change(()=>set(o.dataset.k));beep(520)}}
 const node=p=>{const a=p.split('.'),i=a.pop();return list(a.join('.'))[i]};
 let dragged=false;
-pal.addEventListener('click',e=>{if(running)return;if(dragged){dragged=false;return}const t=e.target,A=t.closest('[data-add]'),D=t.closest('[data-del]'),C=t.closest('[data-cond]'),N=t.closest('[data-num]'),G=t.closest('.gap'),R=t.closest('.rw[data-l]');
+pal.addEventListener('click',e=>{if(running)return;if(dragged){dragged=false;return}const t=e.target,A=t.closest('[data-add]'),D=t.closest('[data-del]'),C=t.closest('[data-cond]'),N=t.closest('[data-num]'),G=t.closest('.gap'),R=t.closest('.rw[data-l]'),T=t.closest('[data-to]');
 if(A)return add(A.dataset.add,cur.l,cur.i);
 if(D){const [l,i]=D.dataset.del.split('|');return remove(l,+i)}
 if(C)return choose(C,WS_COND.map(k=>[k,SEE[k]]),k=>{node(C.dataset.cond).cond=k});
 if(N)return choose(N,[2,3,4,5,6].map(k=>[k,k]),k=>{node(N.dataset.num).n=+k});
-if(G)cur={l:G.dataset.l,i:+G.dataset.i};else if(R)cur=R.classList.contains('hd')?{l:join(R.dataset.l,R.dataset.i)+'.a',i:0}:{l:R.dataset.l,i:+R.dataset.i+1};else return;draw()});
+if(G)cur={l:G.dataset.l,i:+G.dataset.i};else if(R)cur=R.classList.contains('hd')?{l:join(R.dataset.l,R.dataset.i)+'.a',i:0}:{l:R.dataset.l,i:+R.dataset.i+1};else if(T){const [l,i]=T.dataset.to.split('|');cur={l,i:+i}}else return;draw()});
 // перетаскивание: новый блок из палитры или готовый блок на другое место
 pal.addEventListener('pointerdown',e=>{if(running||e.button>0)return;const A=e.target.closest('[data-add]'),R=e.target.closest('.rw[data-l]');if(!A&&(!R||e.target.closest('button')))return;
 const from=A?null:[R.dataset.l,+R.dataset.i],src=A||R,x0=e.clientX,y0=e.clientY;let ghost=null,at=null;dragged=false;
