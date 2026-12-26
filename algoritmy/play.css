@@ -328,3 +328,5 @@ html:has(.play),body:has(.play){overflow:hidden;height:100dvh}
 .wse .gap.empty{border:0}
 .busy .gap.tail i{visibility:hidden}
 @media (min-width:701px) and (min-height:501px){.wse{padding:4px 12px}.wse .rw{min-height:28px}}
+.wse .hot .pick,.wse .bad .pick{background:#fff!important;color:#241a1a!important;border-color:#8a5a00!important}.wse .bad .pick{border-color:#c0392b!important}
+@media (min-width:701px) and (min-height:501px){.play.ws .bubble{min-height:70px;display:flex;align-items:center;justify-content:center}.pickpop.ws button{font-size:17px;min-height:34px;padding-top:4px;padding-bottom:4px}}
